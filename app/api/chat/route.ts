@@ -39,7 +39,7 @@ async function inspectOwnProject(origin: string) {
       cache: 'no-store',
     });
     const html = await response.text();
-    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim();
+    const title = html.match(/<title[^>]*>([\s\\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim();
     const description = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)/i)?.[1];
     livePage = [
       `URL: ${new URL('/', origin).toString()}`,
