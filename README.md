@@ -4,7 +4,7 @@ AI chat web app built with Next.js and the Vercel AI SDK.
 
 ## Project location
 
-The Next.js app lives in `src/src`. Set the Vercel project's **Root Directory** to `src/src`.
+The Next.js app lives at the repository root. Vercel's **Root Directory** should remain `.` (repository root).
 
 ## AI provider configuration
 
