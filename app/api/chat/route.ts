@@ -1,5 +1,5 @@
 import { createOpenAI } from '@ai-sdk/openai';
-import { streamText, type CoreMessage } from 'ai';
+import { streamText, type ModelMessage } from 'ai';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       return Response.json({ error: 'รูปแบบข้อความไม่ถูกต้อง' }, { status: 400 });
     }
 
-    const messages: CoreMessage[] = rawMessages.map((item: { role?: string; content?: unknown }) => {
+    const messages: ModelMessage[] = rawMessages.map((item: { role?: string; content?: unknown }) => {
       const role = item?.role;
       const content = typeof item?.content === 'string' ? item.content : '';
       if (!['user', 'assistant'].includes(String(role)) || !content.trim()) throw new Error('INVALID_MESSAGE');
