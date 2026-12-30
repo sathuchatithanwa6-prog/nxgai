@@ -1,5 +1,5 @@
 import { createOpenAI } from '@ai-sdk/openai';
-import { streamText, type CoreMessage } from 'ai';
+import { streamText, type ModelMessage } from 'ai';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       return Response.json({ error: 'รูปแบบข้อความไม่ถูกต้อง' }, { status: 400 });
     }
 
-    const messages: CoreMessage[] = rawMessages.map((item: { role?: string; content?: unknown }) => {
+    const messages: ModelMessage[] = rawMessages.map((item: { role?: string; content?: unknown }) => {
       const role = item?.role;
       const content = typeof item?.content === 'string' ? item.content : '';
       if (!['user', 'assistant', 'system'].includes(String(role)) || !content.trim()) {
