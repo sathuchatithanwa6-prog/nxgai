@@ -60,18 +60,18 @@ export default function Home() {
   return (
     <main className="shell">
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark">n</span><span>nxgai</span></a>
+        <a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark"><img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" /></span><span>nxgai</span></a>
         <button className="new-chat" onClick={() => { setMessages([]); setError(''); }}>＋ <span>เริ่มแชตใหม่</span></button>
         <div className="side-note">พื้นที่สนทนาของคุณ</div>
         <div className="sidebar-bottom"><span className="status-dot" /> พร้อมใช้งานเมื่อเชื่อมต่อ AI</div>
       </aside>
 
       <section className="workspace">
-        <header className="topbar"><div className="mobile-brand"><span className="brand-mark">n</span> nxgai</div><span className="model-label">AI CHAT</span></header>
+        <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" /></span> nxgai</div><span className="model-label">AI CHAT</span></header>
         <div className="conversation">
           {messages.length === 0 ? (
             <div className="welcome">
-              <div className="welcome-symbol">n</div>
+              <div className="welcome-symbol"><img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" /></div>
               <p className="eyebrow">YOUR AI SPACE</p>
               <h1>เริ่มต้นความคิด<br /><span>ไปกับ nxgai</span></h1>
               <p className="welcome-copy">ถามสิ่งที่สงสัย วางแผน หรือสร้างสรรค์ไอเดียใหม่ ๆ ได้ที่นี่</p>
@@ -85,7 +85,7 @@ export default function Home() {
             <div className="messages">
               {messages.map((message, index) => (
                 <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}>
-                  <div className="avatar">{message.role === 'user' ? 'คุณ' : 'n'}</div>
+                  <div className="avatar">{message.role === 'user' ? 'คุณ' : <img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" />}</div>
                   <div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div>
                 </article>
               ))}
