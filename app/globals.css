@@ -76,3 +76,13 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(110,125,160,.13),transpar
   .sidebar{width:248px;flex-basis:248px;overflow:hidden;transition:width .28s ease,flex-basis .28s ease,padding .28s ease,border-color .28s ease}
   .sidebar.sidebar-collapsed{width:0;flex-basis:0;padding-left:0;padding-right:0;border-right-color:transparent!important}
 }
+
+/* Reliable sidebar toggle states */
+@media(min-width:721px){
+  .sidebar{width:248px;flex-basis:248px;opacity:1;visibility:visible;pointer-events:auto}
+  .sidebar.sidebar-collapsed{width:0!important;flex-basis:0!important;padding-left:0!important;padding-right:0!important;border-right:0!important;opacity:0;visibility:hidden;pointer-events:none}
+}
+@media(max-width:720px){
+  .sidebar{transform:translateX(-105%);visibility:hidden;pointer-events:none}
+  .sidebar.sidebar-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+}
