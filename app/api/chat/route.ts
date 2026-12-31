@@ -121,6 +121,12 @@ export async function POST(req: Request) {
     }, 0);
     if (totalChars > 30000) return Response.json({ error: 'ข้อความยาวเกินกำหนด กรุณาเริ่มบทสนทนาใหม่' }, { status: 413 });
 
+    const hasImages = rawMessages.some((item: { content?: unknown }) => Array.isArray(item.content) && item.content.some((part: { type?: string }) => part?.type === 'image'));
+    const visionModel = process.env.AI_VISION_MODEL;
+    if (hasImages && !visionModel) {
+      return Response.json({ error: 'ระบบรับภาพแล้ว แต่ยังไม่ได้ตั้งค่า AI_VISION_MODEL สำหรับโมเดลที่รองรับการวิเคราะห์ภาพใน Vercel' }, { status: 503 });
+    }
+
     const awareness = await inspectOwnProject(new URL(req.url).origin);
     const openai = getProvider();
     const result = streamText({
