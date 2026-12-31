@@ -68,7 +68,7 @@ async function inspectOwnProject(origin: string) {
 
 function getProvider() {
   const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
-  const baseURL = process.env.AI_BASE_URL;
+  const baseURL = process.env.AI_BASE_URL || 'https://api.opentyphoon.ai/v1';
   if (!apiKey) throw new Error('AI_PROVIDER_NOT_CONFIGURED');
   return createOpenAI({ apiKey, ...(baseURL ? { baseURL } : {}) });
 }
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
     const awareness = await inspectOwnProject(new URL(req.url).origin);
     const openai = getProvider();
     const result = streamText({
-      model: openai(process.env.AI_MODEL || 'gpt-4o-mini'),
+      model: openai(process.env.AI_MODEL || 'typhoon-v2.5-30b-a3b-instruct'),
       system: awareness,
       messages,
       maxRetries: 1,
