@@ -14,7 +14,7 @@ function settings() {
     apiKey,
     baseURL,
     provider,
-    model: 'typhoon-v2.5-30b-a3-instruct',
+    model: 'typhoon-v2.5-30b-a3b-instruct',
   };
 }
 
