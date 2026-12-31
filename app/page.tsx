@@ -3,12 +3,19 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
 type Message = { role: 'user' | 'assistant'; content: string };
+type Mode = 'chat' | 'build';
 
 export default function Home() {
+  const [mode, setMode] = useState<Mode>('build');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [html, setHtml] = useState('');
+  const [buildPrompt, setBuildPrompt] = useState('');
+  const [building, setBuilding] = useState(false);
+  const [buildError, setBuildError] = useState('');
+  const [showCode, setShowCode] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, loading]);
@@ -17,91 +24,85 @@ export default function Home() {
     event.preventDefault();
     const text = input.trim();
     if (!text || loading) return;
-
-    const nextMessages: Message[] = [...messages, { role: 'user', content: text }];
-    setMessages([...nextMessages, { role: 'assistant', content: '' }]);
-    setInput('');
-    setLoading(true);
-    setError('');
-
+    const next = [...messages, { role: 'user' as const, content: text }];
+    setMessages([...next, { role: 'assistant', content: '' }]);
+    setInput(''); setLoading(true); setError('');
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages }),
-      });
+      const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: next }) });
+      if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || 'ไม่สามารถเชื่อมต่อ AI ได้'); }
+      if (!response.body) throw new Error('ไม่ได้รับข้อมูลตอบกลับ');
+      const reader = response.body.getReader(); const decoder = new TextDecoder(); let answer = '';
+      while (true) { const { value, done } = await reader.read(); if (done) break; answer += decoder.decode(value, { stream: true }); setMessages([...next, { role: 'assistant', content: answer }]); }
+      answer += decoder.decode(); setMessages([...next, { role: 'assistant', content: answer || 'ไม่มีข้อความตอบกลับ' }]);
+    } catch (err) { setError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'); setMessages(next); }
+    finally { setLoading(false); }
+  }
 
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'ไม่สามารถเชื่อมต่อระบบ AI ได้');
-      }
-      if (!response.body) throw new Error('ไม่ได้รับข้อมูลตอบกลับจากระบบ');
+  async function buildWebsite(event: FormEvent) {
+    event.preventDefault();
+    const prompt = buildPrompt.trim();
+    if (!prompt || building) return;
+    setBuilding(true); setBuildError('');
+    try {
+      const response = await fetch('/api/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, existingHtml: html }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'สร้างเว็บไซต์ไม่สำเร็จ');
+      if (typeof data.html !== 'string' || !data.html.trim()) throw new Error('AI ไม่ได้ส่งโค้ดเว็บไซต์กลับมา');
+      setHtml(data.html); setShowCode(false);
+    } catch (err) { setBuildError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'); }
+    finally { setBuilding(false); }
+  }
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let answer = '';
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        answer += decoder.decode(value, { stream: true });
-        setMessages([...nextMessages, { role: 'assistant', content: answer }]);
-      }
-      answer += decoder.decode();
-      setMessages([...nextMessages, { role: 'assistant', content: answer || 'ระบบไม่ได้ส่งข้อความกลับมา' }]);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'เกิดข้อผิดพลาด';
-      setError(message);
-      setMessages(nextMessages);
-    } finally {
-      setLoading(false);
-    }
+  function downloadHtml() {
+    if (!html) return;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob); const link = document.createElement('a');
+    link.href = url; link.download = 'nxgai-website.html'; link.click(); URL.revokeObjectURL(url);
   }
 
   return (
     <main className="shell">
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark"><img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" /></span><span>nxgai</span></a>
-        <button className="new-chat" onClick={() => { setMessages([]); setError(''); }}>＋ <span>เริ่มแชตใหม่</span></button>
-        <div className="side-note">พื้นที่สนทนาของคุณ</div>
-        <div className="sidebar-bottom"><span className="status-dot" /> พร้อมใช้งานเมื่อเชื่อมต่อ AI</div>
+        <a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark">✳</span><span>nxgai</span></a>
+        <button className="new-chat" onClick={() => { setMessages([]); setHtml(''); setBuildPrompt(''); setError(''); setBuildError(''); }}>＋ <span>โปรเจกต์ใหม่</span></button>
+        <div className="side-label">WORKSPACE</div>
+        <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => setMode('build')}><span>▧</span> สร้างเว็บไซต์</button>
+        <button className={mode === 'chat' ? 'nav-item active' : 'nav-item'} onClick={() => setMode('chat')}><span>◌</span> AI Chat</button>
+        <div className="sidebar-bottom"><span className="status-dot" /> nxgai workspace</div>
       </aside>
 
       <section className="workspace">
-        <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" /></span> nxgai</div><span className="model-label">AI CHAT</span></header>
-        <div className="conversation">
-          {messages.length === 0 ? (
-            <div className="welcome">
-              <div className="welcome-symbol"><img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" /></div>
-              <p className="eyebrow">YOUR AI SPACE</p>
-              <h1>เริ่มต้นความคิด<br /><span>ไปกับ nxgai</span></h1>
-              <p className="welcome-copy">ถามสิ่งที่สงสัย วางแผน หรือสร้างสรรค์ไอเดียใหม่ ๆ ได้ที่นี่</p>
-              <div className="suggestions">
-                {['ช่วยอธิบายเรื่องที่ฉันสงสัย', 'ช่วยคิดไอเดียโปรเจกต์ใหม่', 'ช่วยเขียนและปรับปรุงข้อความ'].map((item) => (
-                  <button key={item} onClick={() => setInput(item)}>{item}<span>↗</span></button>
-                ))}
-              </div>
+        <header className="topbar">
+          <div className="mobile-brand"><span className="brand-mark">✳</span> nxgai</div>
+          <div className="topbar-right"><span className="model-label">AI WEBSITE BUILDER</span><span className="connection-label"><i /> WORKSPACE</span></div>
+        </header>
+
+        {mode === 'build' ? (
+          <div className="builder">
+            <section className="builder-main">
+              <div className="builder-heading"><p className="eyebrow">DESIGN · BUILD · CREATE</p><h1>เปลี่ยนไอเดียให้เป็น<br /><span>เว็บไซต์จริง</span></h1><p>บอก nxgai ว่าต้องการเว็บไซต์แบบไหน แล้ว AI จะเขียนหน้าเว็บให้พร้อมดูตัวอย่างได้ทันที</p></div>
+              <form className="build-composer" onSubmit={buildWebsite}>
+                <label htmlFor="build-prompt">อธิบายเว็บไซต์ที่ต้องการสร้าง</label>
+                <textarea id="build-prompt" value={buildPrompt} onChange={e => setBuildPrompt(e.target.value)} placeholder="เช่น สร้างเว็บไซต์พอร์ตโฟลิโอสีดำขาว มีหน้าแนะนำตัว ผลงาน และช่องทางติดต่อ..." rows={5} disabled={building} />
+                <div className="build-actions"><span>HTML · CSS · JavaScript</span><button className="build-button" type="submit" disabled={!buildPrompt.trim() || building}>{building ? <><span className="spinner" /> กำลังสร้าง...</> : <>สร้างเว็บไซต์ <span>↗</span></>}</button></div>
+              </form>
+              {buildError && <div className="error-message">{buildError}</div>}
+              <div className="prompt-examples"><span>ลองเริ่มจาก</span>{['เว็บไซต์ร้านค้าออนไลน์', 'เว็บแนะนำแอปพลิเคชัน', 'หน้า Landing Page สไตล์มินิมอล'].map(item => <button key={item} onClick={() => setBuildPrompt(item)}>{item}</button>)}</div>
+              <div className="builder-footnote">ระบบจะสร้างโค้ดหน้าเว็บและแสดงผลในพื้นที่ Preview แยกจากเว็บไซต์หลัก</div>
+            </section>
+            <section className="preview-panel">
+              <div className="preview-toolbar"><div className="window-dots"><i /><i /><i /></div><span>LIVE PREVIEW</span><div className="preview-tools"><button onClick={() => setShowCode(!showCode)} disabled={!html}>{showCode ? 'ดูหน้าเว็บ' : 'ดูโค้ด'}</button><button onClick={downloadHtml} disabled={!html}>ดาวน์โหลด</button></div></div>
+              {html ? (showCode ? <pre className="code-view">{html}</pre> : <iframe className="preview-frame" title="ตัวอย่างเว็บไซต์ที่สร้างด้วย nxgai" sandbox="allow-scripts" srcDoc={html} />) : <div className="preview-empty"><div className="preview-icon">⌘</div><strong>พื้นที่แสดงตัวอย่างเว็บไซต์</strong><p>เมื่อ AI สร้างเว็บไซต์เสร็จ ผลลัพธ์จะแสดงที่นี่</p><span>YOUR PREVIEW WILL APPEAR HERE</span></div>}
+            </section>
+          </div>
+        ) : (
+          <>
+            <div className="conversation">
+              {messages.length === 0 ? <div className="welcome"><div className="welcome-symbol">✳</div><p className="eyebrow">YOUR AI SPACE</p><h1>คุยและสร้างสรรค์<br /><span>ไปกับ nxgai</span></h1><p className="welcome-copy">ถามเรื่องการเขียนโปรแกรม ออกแบบเว็บไซต์ หรือวางแผนโปรเจกต์ได้ที่นี่</p><div className="suggestions">{['ช่วยอธิบาย Next.js ให้เข้าใจง่าย', 'ช่วยวางโครงสร้างเว็บไซต์', 'ช่วยตรวจสอบโค้ดและหาข้อผิดพลาด'].map(item => <button key={item} onClick={() => setInput(item)}>{item}<span>↗</span></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}><div className="avatar">{message.role === 'user' ? 'คุณ' : '✳'}</div><div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div></article>)}{error && <div className="error-message">{error}</div>}<div ref={bottomRef} /></div>}
             </div>
-          ) : (
-            <div className="messages">
-              {messages.map((message, index) => (
-                <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}>
-                  <div className="avatar">{message.role === 'user' ? 'คุณ' : <img className="star-logo" src="https://foni.papik.pro/uploads/posts/2024-09/foni-papik-pro-2jzj-p-kartinki-pyatikonechnaya-zvezda-na-prozrac-7.png" alt="โลโก้ดาว nxgai" />}</div>
-                  <div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div>
-                </article>
-              ))}
-              {error && <div className="error-message">{error}</div>}
-              <div ref={bottomRef} />
-            </div>
-          )}
-        </div>
-        <div className="composer-wrap">
-          {error && messages.length === 0 && <div className="error-message">{error}</div>}
-          <form className="composer" onSubmit={sendMessage}>
-            <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(e as unknown as FormEvent); } }} placeholder="ส่งข้อความถึง nxgai..." rows={1} disabled={loading} />
-            <button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="ส่งข้อความ">{loading ? <span className="spinner" /> : '↑'}</button>
-          </form>
-          <p className="disclaimer">nxgai อาจตอบผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง</p>
-        </div>
+            <div className="composer-wrap"><form className="composer" onSubmit={sendMessage}><textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(e as unknown as FormEvent); } }} placeholder="ส่งข้อความถึง nxgai..." rows={1} disabled={loading} /><button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="ส่งข้อความ">{loading ? <span className="spinner" /> : '↑'}</button></form><p className="disclaimer">nxgai อาจตอบผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง</p></div>
+          </>
+        )}
       </section>
     </main>
   );
