@@ -127,13 +127,12 @@ export async function POST(req: Request) {
       return Response.json({ error: 'ระบบรับภาพแล้ว แต่ยังไม่ได้ตั้งค่า AI_VISION_MODEL สำหรับโมเดลที่รองรับการวิเคราะห์ภาพใน Vercel' }, { status: 503 });
     }
 
-    const awareness = await inspectOwnProject(new URL(req.url).origin);
     const openai = getProvider();
     const result = streamText({
-      model: openai.chat(process.env.AI_MODEL || 'typhoon-v2.5-30b-a3b-instruct'),
-      system: awareness,
+      model: openai.chat(hasImages ? visionModel! : (process.env.AI_MODEL || 'typhoon-v2.5-30b-a3-instruct')),
+      system: 'คุณคือ nxgai ผู้ช่วย AI ที่ตอบภาษาเดียวกับผู้ใช้ ตอบตรงคำถาม กระชับ ชัดเจน และเริ่มตอบทันทีโดยไม่ต้องตรวจสอบเว็บไซต์หรือไฟล์โครงการก่อน หากได้รับภาพให้วิเคราะห์ภาพที่แนบมาโดยตรง และอย่าเดาสิ่งที่มองไม่เห็น',
       messages,
-      maxRetries: 1,
+      maxRetries: 0,
       abortSignal: req.signal,
     });
     return result.toTextStreamResponse();
