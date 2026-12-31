@@ -19,7 +19,8 @@ export async function POST(req: Request) {
       return Response.json({ error: 'รูปแบบข้อความไม่ถูกต้อง' }, { status: 400 });
     }
 
-    const recentMessages = rawMessages.slice(-12);\n    const messages: ModelMessage[] = recentMessages.map((item: { role?: string; content?: unknown }) => {
+    const recentMessages = rawMessages.slice(-12);
+    const messages: ModelMessage[] = recentMessages.map((item: { role?: string; content?: unknown }) => {
       const role = item?.role;
       if (!['user', 'assistant'].includes(String(role))) throw new Error('INVALID_MESSAGE');
 
@@ -74,7 +75,9 @@ export async function POST(req: Request) {
       system: 'คุณคือ nxgai ผู้ช่วย AI ตอบภาษาเดียวกับผู้ใช้ ตอบตรงคำถาม กระชับ ชัดเจน เริ่มตอบทันที ไม่ตรวจเว็บไซต์หรือไฟล์โครงการโดยไม่จำเป็น หากได้รับภาพให้วิเคราะห์ภาพที่แนบมาโดยตรง และอย่าเดาสิ่งที่มองไม่เห็น',
       messages,
       maxRetries: 0,
-      abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(35000)]),
+      maxOutputTokens: 1024,
+      temperature: 0.5,
+      abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(50000)]),
       onError({ error }) {
         const detail = error as { name?: string; message?: string; statusCode?: number; responseBody?: string };
         console.error('nxgai provider stream error', {
