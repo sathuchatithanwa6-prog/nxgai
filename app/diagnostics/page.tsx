@@ -16,9 +16,12 @@ export default function DiagnosticsPage() {
     setStatus('กำลังตรวจสอบระบบและทดสอบ AI จริง...');
     const started = performance.now();
     let apiStatus = 'เชื่อมต่อไม่ได้';
+    let apiElapsed = 'ไม่ทราบ';
     let server: Record<string, unknown> = {};
     try {
+      const apiStarted = performance.now();
       const response = await fetch('/api/diagnostics', { cache: 'no-store' });
+      apiElapsed = Math.round(performance.now() - apiStarted) + ' ms';
       apiStatus = 'HTTP ' + response.status;
       server = await response.json().catch(() => ({}));
     } catch (error) {
@@ -60,7 +63,8 @@ export default function DiagnosticsPage() {
       'เลื่อนหน้าแนวตั้งได้: ' + (docHeight > viewportHeight ? 'ใช่' : 'ไม่'),
       'ตำแหน่งเลื่อนปัจจุบัน: ' + window.scrollY + 'px',
       'Diagnostics API: ' + apiStatus,
-      'เวลาตอบกลับ API: ' + elapsed + ' ms',
+      'เวลาตอบกลับ API: ' + apiElapsed,
+      'เวลาตรวจทั้งหมด: ' + elapsed + ' ms',
       'Server: ' + String(server.status || 'ไม่ทราบ'),
       'AI key configured: ' + String(server.aiKeyConfigured ?? 'ไม่ทราบ'),
       'AI provider: ' + String(server.aiProvider || 'ไม่ทราบ'),
