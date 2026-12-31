@@ -19,7 +19,15 @@ export async function POST(req: Request) {
       return Response.json({ error: 'รูปแบบข้อความไม่ถูกต้อง' }, { status: 400 });
     }
 
-    const recentMessages = rawMessages.slice(-12);
+    // Ignore empty assistant placeholders that can be saved when a user leaves
+    // the chat while a streamed response is still loading.
+    const usableMessages = rawMessages.filter((item: { role?: string; content?: unknown }) =>
+      !(item?.role === 'assistant' && typeof item.content === 'string' && !item.content.trim())
+    );
+    if (usableMessages.length === 0) {
+      return Response.json({ error: 'ยังไม่มีข้อความที่ส่งให้ AI กรุณาพิมพ์ข้อความใหม่' }, { status: 400 });
+    }
+    const recentMessages = usableMessages.slice(-12);
     const messages: ModelMessage[] = recentMessages.map((item: { role?: string; content?: unknown }) => {
       const role = item?.role;
       if (!['user', 'assistant'].includes(String(role))) throw new Error('INVALID_MESSAGE');
