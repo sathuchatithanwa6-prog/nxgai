@@ -51,7 +51,8 @@ export default function Home() {
     event.preventDefault();
     const text = input.trim();
     if ((!text && images.length === 0) || loading) return;
-    const next = [...messages, { role: 'user' as const, content: text, images }];
+    const attachedImages = [...images];
+    const next = [...messages, { role: 'user' as const, content: text, images: attachedImages }];
     const payloadMessages = next.map(message => message.images?.length ? {
       role: message.role,
       content: [ ...(message.content ? [{ type: 'text', text: message.content }] : []), ...message.images.map(image => ({ type: 'image', image })) ],
@@ -59,14 +60,47 @@ export default function Home() {
     setMessages([...next, { role: 'assistant', content: '' }]);
     setInput(''); setImages([]); setLoading(true); setError('');
     try {
-      const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: payloadMessages }) });
-      if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || 'ไม่สามารถเชื่อมต่อ AI ได้'); }
-      if (!response.body) throw new Error('ไม่ได้รับข้อมูลตอบกลับ');
-      const reader = response.body.getReader(); const decoder = new TextDecoder(); let answer = '';
-      while (true) { const { value, done } = await reader.read(); if (done) break; answer += decoder.decode(value, { stream: true }); setMessages([...next, { role: 'assistant', content: answer }]); }
-      answer += decoder.decode(); setMessages([...next, { role: 'assistant', content: answer || 'ไม่มีข้อความตอบกลับ' }]);
-    } catch (err) { setError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'); setMessages(next); }
-    finally { setLoading(false); }
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: payloadMessages }),
+        signal: AbortSignal.timeout(45000),
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || `เชื่อมต่อ AI ไม่สำเร็จ (HTTP ${response.status})`);
+      }
+      if (!response.body) throw new Error('ไม่ได้รับข้อมูลตอบกลับจาก AI');
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let answer = '';
+      let lastPaint = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        answer += decoder.decode(value, { stream: true });
+        const now = Date.now();
+        if (now - lastPaint >= 45) {
+          setMessages([...next, { role: 'assistant', content: answer }]);
+          lastPaint = now;
+        }
+      }
+      answer += decoder.decode();
+      setMessages([...next, { role: 'assistant', content: answer || 'AI ไม่ได้ส่งข้อความกลับมา กรุณาลองอีกครั้ง' }]);
+    } catch (err) {
+      const message = err instanceof Error && err.name === 'TimeoutError'
+        ? 'AI ใช้เวลานานเกิน 45 วินาที ระบบหยุดรอแล้ว กรุณาลองใหม่อีกครั้ง'
+        : err instanceof Error && err.name === 'AbortError'
+          ? 'การเชื่อมต่อถูกยกเลิก กรุณาลองใหม่'
+          : err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI';
+      setError(message);
+      setInput(text);
+      setImages(attachedImages);
+      setMessages(next);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function buildWebsite(event: FormEvent) {
