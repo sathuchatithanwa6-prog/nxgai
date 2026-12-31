@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     const publishKey = process.env.NXGAI_PUBLISH_KEY;
     if (!token || !teamId || !publishKey) {
       return Response.json({
-        error: 'ยังตั้งค่าระบบโฮสต์ไม่ครบ: ต้องเพิ่ม VERCEL_TOKEN, VERCEL_TEAM_ID และ NXGAI_PUBLISH_KEY ใน Vercel Environment Variables'
+        error: 'ยังตั้งค่าระบบโฮสต์ไม่ครบ: ต้องเพิ่ม VERCEL_TOKEN และ NXGAI_PUBLISH_KEY ใน Vercel Environment Variables'
       }, { status: 503 });
     }
 
