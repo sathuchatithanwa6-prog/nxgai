@@ -1,15 +1,20 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Activity, ArrowUp, Bot, Code2, ExternalLink, ImagePlus, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
+import { Activity, ArrowUp, Bot, Code2, Compass, ExternalLink, Folder, ImagePlus, Library, Menu, MoreVertical, Plus, Search, Settings2, SlidersHorizontal, SquarePen, X } from 'lucide-react';
 
 type Message = { role: 'user' | 'assistant'; content: string; images?: string[] };
 type Mode = 'chat' | 'build' | 'plugins';
 type McpPlugin = { id: string; name: string; url: string; createdAt: number };
+type ChatSession = { id: string; title: string; messages: Message[]; updatedAt: number };
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>('chat');
   const [messages, setMessages] = useState<Message[]>([]);
+  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
+  const [sessionsReady, setSessionsReady] = useState(false);
+  const [chatSearch, setChatSearch] = useState('');
   const [input, setInput] = useState('');
   const [images, setImages] = useState<string[]>([]);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -37,6 +42,29 @@ export default function Home() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, loading]);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('nxgai:chat-history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setChatSessions(parsed.filter(item => item && typeof item.id === 'string' && typeof item.title === 'string' && Array.isArray(item.messages)));
+      }
+    } catch { /* ignore invalid local history */ }
+    finally { setSessionsReady(true); }
+  }, []);
+  useEffect(() => {
+    if (!sessionsReady || messages.length === 0 || mode !== 'chat') return;
+    const firstUserMessage = messages.find(message => message.role === 'user' && message.content.trim());
+    const title = (firstUserMessage?.content || 'แชทใหม่').replace(/\\s+/g, ' ').slice(0, 54);
+    const id = activeChatId || crypto.randomUUID();
+    if (!activeChatId) setActiveChatId(id);
+    const safeMessages = messages.map(message => ({ role: message.role, content: message.content } as Message));
+    setChatSessions(current => [{ id, title, messages: safeMessages, updatedAt: Date.now() }, ...current.filter(item => item.id !== id)].slice(0, 60));
+  }, [messages, mode, activeChatId, sessionsReady]);
+  useEffect(() => {
+    if (!sessionsReady) return;
+    try { localStorage.setItem('nxgai:chat-history', JSON.stringify(chatSessions)); } catch { /* history remains in memory if storage is full */ }
+  }, [chatSessions, sessionsReady]);
   useEffect(() => {
     try {
       const saved = localStorage.getItem('nxgai:mcp-plugins');
@@ -70,7 +98,11 @@ export default function Home() {
 
   function removePlugin(id: string) { setPlugins(current => current.filter(item => item.id !== id)); }
 
-  function newChat() { setMessages([]); setInput(''); setImages([]); setError(''); setMode('chat'); setSidebarOpen(false); setMoreOpen(false); }
+  function newChat() { setMessages([]); setActiveChatId(null); setInput(''); setImages([]); setError(''); setMode('chat'); setSidebarOpen(false); setMoreOpen(false); }
+
+  function openChat(session: ChatSession) { setActiveChatId(session.id); setMessages(session.messages); setInput(''); setImages([]); setError(''); setMode('chat'); setSidebarOpen(false); }
+
+  function deleteChat(id: string) { setChatSessions(current => current.filter(item => item.id !== id)); if (activeChatId === id) newChat(); }
 
   async function addImages(files: FileList | null) {
     if (!files?.length) return;
@@ -191,14 +223,25 @@ export default function Home() {
     <main className="shell">
       {sidebarOpen && <button className="sidebar-backdrop" aria-label="ปิดเมนู" onClick={() => { setSidebarOpen(false); setSidebarCollapsed(false); }} />}
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""} ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
-        <div className="sidebar-head"><a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark"><Bot size={19} /></span><span>nxgai</span></a></div>
-        <button className="new-chat" onClick={newChat}><SquarePen size={17} /><span>แชตใหม่</span></button>
-        <div className="side-label">WORKSPACE</div>
-        <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('build'); setSidebarOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button>
-        <button className={mode === 'chat' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('chat'); setSidebarOpen(false); }}><Bot size={17} /> AI Chat</button>
-        <button className={mode === 'plugins' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('plugins'); setSidebarOpen(false); }}><Settings2 size={17} /> ปลั๊กอิน MCP</button>
-        <a className="nav-item" href="/diagnostics"><Activity size={17} /> ตรวจสอบปัญหา</a>
-        <a className="nav-item" href="/hosting"><Settings2 size={17} /> Hosting</a>
+        <div className="sidebar-head"><a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark"><Bot size={19} /></span><span>nxgai</span></a><button className="sidebar-search-button" aria-label="ค้นหาแชท" onClick={() => document.getElementById('chat-history-search')?.focus()}><Search size={19} /></button></div>
+        <button className="new-chat" onClick={newChat}><SquarePen size={18} /><span>แชตใหม่</span></button>
+        <nav className="sidebar-nav" aria-label="เมนูหลัก">
+          <button className="nav-item" onClick={() => { imageInputRef.current?.click(); setSidebarOpen(false); }}><ImagePlus size={19} /> รูปภาพ</button>
+          <button className="nav-item" onClick={() => { setMode('chat'); setChatSearch(''); setSidebarOpen(false); }}><Library size={19} /> ไลบรารี</button>
+          <a className="nav-item" href="/diagnostics"><SlidersHorizontal size={19} /> ปรับแต่งและตรวจสอบ</a>
+          <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('build'); setSidebarOpen(false); }}><Folder size={19} /> โปรเจกต์</button>
+          <a className="nav-item" href="/hosting"><Activity size={19} /> Remote / Hosting</a>
+          <button className={mode === 'plugins' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('plugins'); setSidebarOpen(false); }}><Compass size={19} /> สำรวจ MCP</button>
+        </nav>
+        <div className="chat-history">
+          <div className="chat-history-heading"><span>แชทล่าสุด</span><span>{chatSessions.length}</span></div>
+          <div className="chat-history-search"><Search size={15} /><input id="chat-history-search" value={chatSearch} onChange={event => setChatSearch(event.target.value)} placeholder="ค้นหาแชท..." /></div>
+          <div className="chat-history-list">
+            {chatSessions.filter(session => session.title.toLowerCase().includes(chatSearch.toLowerCase())).map(session => <div className={activeChatId === session.id ? 'history-row history-active' : 'history-row'} key={session.id}><button className="history-open" onClick={() => openChat(session)} title={session.title}>{session.title}</button><button className="history-delete" aria-label={'ลบแชท ' + session.title} onClick={() => deleteChat(session.id)}><X size={14} /></button></div>)}
+            {chatSessions.length === 0 && <p className="history-empty">แชทที่คุยจะปรากฏตรงนี้</p>}
+            {chatSessions.length > 0 && chatSessions.every(session => !session.title.toLowerCase().includes(chatSearch.toLowerCase())) && <p className="history-empty">ไม่พบแชทที่ค้นหา</p>}
+          </div>
+        </div>
         <div className="sidebar-bottom"><span className="status-dot" /> nxgai workspace</div>
       </aside>
 
