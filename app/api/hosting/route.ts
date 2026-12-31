@@ -32,9 +32,9 @@ async function railway<T>(query: string, variables: Record<string, unknown> = {}
 }
 
 function config() {
-  const projectId = process.env.RAILWAY_PROJECT_ID || '';
-  const environmentId = process.env.RAILWAY_ENVIRONMENT_ID || '';
-  if (!projectId || !environmentId) throw new Error('ยังไม่ได้ตั้งค่า RAILWAY_PROJECT_ID และ RAILWAY_ENVIRONMENT_ID ใน Vercel');
+  const projectId = process.env.RAILWAY_PROJECT_ID || '706fd61c-123e-4e15-baa3-05d47dac91a7';
+  const environmentId = process.env.RAILWAY_ENVIRONMENT_ID || '8001157f-41d6-4d1f-b238-fd07ac3ce3c4';
+  if (!projectId || !environmentId) throw new Error('ไม่พบ Project หรือ Environment ID ของ Railway');
   return { projectId, environmentId };
 }
 
