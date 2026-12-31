@@ -16,6 +16,10 @@ export default function Home() {
   const [building, setBuilding] = useState(false);
   const [buildError, setBuildError] = useState('');
   const [showCode, setShowCode] = useState(false);
+  const [publishKey, setPublishKey] = useState('');
+  const [publishing, setPublishing] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState('');
+  const [publishError, setPublishError] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, loading]);
@@ -51,6 +55,30 @@ export default function Home() {
       setHtml(data.html); setShowCode(false);
     } catch (err) { setBuildError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'); }
     finally { setBuilding(false); }
+  }
+
+  async function publishWebsite() {
+    if (!html || publishing) return;
+    if (!publishKey.trim()) {
+      setPublishError('กรอกรหัสเผยแพร่ที่ตั้งไว้ใน Vercel ก่อน');
+      return;
+    }
+    setPublishing(true); setPublishError(''); setPublishedUrl('');
+    try {
+      const response = await fetch('/api/deploy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-nxgai-publish-key': publishKey },
+        body: JSON.stringify({ html }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'เผยแพร่เว็บไซต์ไม่สำเร็จ');
+      if (typeof data.url !== 'string' || !data.url.startsWith('https://')) throw new Error('Vercel ยังไม่ได้ส่งลิงก์เว็บไซต์กลับมา');
+      setPublishedUrl(data.url);
+    } catch (err) {
+      setPublishError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดขณะโฮสต์เว็บไซต์');
+    } finally {
+      setPublishing(false);
+    }
   }
 
   function downloadHtml() {
@@ -91,10 +119,16 @@ export default function Home() {
               <div className="builder-footnote">ระบบจะสร้างโค้ดหน้าเว็บและแสดงผลในพื้นที่ Preview แยกจากเว็บไซต์หลัก</div>
             </section>
             <section className="preview-panel">
-              <div className="preview-toolbar"><div className="window-dots"><i /><i /><i /></div><span>LIVE PREVIEW</span><div className="preview-tools"><button onClick={() => setShowCode(!showCode)} disabled={!html}>{showCode ? 'ดูหน้าเว็บ' : 'ดูโค้ด'}</button><button onClick={downloadHtml} disabled={!html}>ดาวน์โหลด</button></div></div>
+              <div className="preview-toolbar"><div className="window-dots"><i /><i /><i /></div><span>LIVE PREVIEW</span><div className="preview-tools"><button onClick={() => setShowCode(!showCode)} disabled={!html}>{showCode ? 'ดูหน้าเว็บ' : 'ดูโค้ด'}</button><button onClick={downloadHtml} disabled={!html}>ดาวน์โหลด</button><button className="publish-button" onClick={publishWebsite} disabled={!html || publishing}>{publishing ? 'กำลังโฮสต์...' : 'โฮสต์เว็บไซต์ ↗'}</button></div></div>
               {html ? (showCode ? <pre className="code-view">{html}</pre> : <iframe className="preview-frame" title="ตัวอย่างเว็บไซต์ที่สร้างด้วย nxgai" sandbox="allow-scripts" srcDoc={html} />) : <div className="preview-empty"><div className="preview-icon">⌘</div><strong>พื้นที่แสดงตัวอย่างเว็บไซต์</strong><p>เมื่อ AI สร้างเว็บไซต์เสร็จ ผลลัพธ์จะแสดงที่นี่</p><span>YOUR PREVIEW WILL APPEAR HERE</span></div>}
             </section>
-          </div>
+              <section className="publish-panel">
+                <div><strong>เผยแพร่เว็บไซต์ขึ้นออนไลน์</strong><p>ใส่รหัสเผยแพร่ที่ตั้งไว้ใน Vercel แล้วกด “โฮสต์เว็บไซต์” เพื่อรับลิงก์จริง</p></div>
+                <input type="password" value={publishKey} onChange={e => setPublishKey(e.target.value)} placeholder="รหัสเผยแพร่ (NXGAI_PUBLISH_KEY)" autoComplete="off" />
+                {publishError && <div className="error-message">{publishError}</div>}
+                {publishedUrl && <div className="publish-success"><span>เว็บไซต์ถูกส่งขึ้น Vercel แล้ว</span><a href={publishedUrl} target="_blank" rel="noreferrer">{publishedUrl}</a><button onClick={() => navigator.clipboard.writeText(publishedUrl)}>คัดลอกลิงก์</button></div>}
+              </section>
+            </div>
         ) : (
           <>
             <div className="conversation">
