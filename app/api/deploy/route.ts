@@ -9,7 +9,7 @@ const MAX_HTML_BYTES = 1_500_000;
 export async function POST(req: Request) {
   try {
     const token = process.env.VERCEL_TOKEN;
-    const teamId = process.env.VERCEL_TEAM_ID;
+    const teamId = process.env.VERCEL_TEAM_ID || 'team_livKSBwJJaS6202dMDzL5Nbq';
     const publishKey = process.env.NXGAI_PUBLISH_KEY;
     if (!token || !teamId || !publishKey) {
       return Response.json({
