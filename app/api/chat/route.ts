@@ -83,12 +83,42 @@ export async function POST(req: Request) {
 
     const messages: ModelMessage[] = rawMessages.map((item: { role?: string; content?: unknown }) => {
       const role = item?.role;
-      const content = typeof item?.content === 'string' ? item.content : '';
-      if (!['user', 'assistant'].includes(String(role)) || !content.trim()) throw new Error('INVALID_MESSAGE');
-      return { role: role as 'user' | 'assistant', content };
+      if (!['user', 'assistant'].includes(String(role))) throw new Error('INVALID_MESSAGE');
+
+      if (typeof item.content === 'string') {
+        if (!item.content.trim()) throw new Error('INVALID_MESSAGE');
+        return { role: role as 'user' | 'assistant', content: item.content };
+      }
+
+      if (role !== 'user' || !Array.isArray(item.content) || item.content.length === 0) {
+        throw new Error('INVALID_MESSAGE');
+      }
+
+      const parts = item.content.map((part: { type?: string; text?: string; image?: string }) => {
+        if (part?.type === 'text' && typeof part.text === 'string') {
+          return { type: 'text' as const, text: part.text };
+        }
+        if (part?.type === 'image' && typeof part.image === 'string' &&
+            /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(part.image) &&
+            part.image.length <= 8_000_000) {
+          return { type: 'image' as const, image: part.image };
+        }
+        throw new Error('INVALID_MESSAGE');
+      });
+
+      const hasImage = parts.some(part => part.type === 'image');
+      const hasText = parts.some(part => part.type === 'text' && part.text.trim());
+      if (!hasImage && !hasText) throw new Error('INVALID_MESSAGE');
+      if (hasImage && !hasText) {
+        parts.unshift({ type: 'text' as const, text: 'โปรดตรวจสอบภาพที่แนบมา อธิบายสิ่งที่มองเห็นอย่างถูกต้อง และตอบเป็นภาษาเดียวกับผู้ใช้ หากภาพไม่ชัดเจนให้บอกตามตรง' });
+      }
+      return { role: 'user' as const, content: parts };
     });
 
-    const totalChars = messages.reduce((sum, item) => sum + (typeof item.content === 'string' ? item.content.length : 0), 0);
+    const totalChars = messages.reduce((sum, item) => {
+      if (typeof item.content === 'string') return sum + item.content.length;
+      return sum + item.content.reduce((total, part) => total + (part.type === 'text' ? part.text.length : 0), 0);
+    }, 0);
     if (totalChars > 30000) return Response.json({ error: 'ข้อความยาวเกินกำหนด กรุณาเริ่มบทสนทนาใหม่' }, { status: 413 });
 
     const awareness = await inspectOwnProject(new URL(req.url).origin);
