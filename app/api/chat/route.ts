@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       return Response.json({ error: 'รูปแบบข้อความไม่ถูกต้อง' }, { status: 400 });
     }
 
-    const messages: ModelMessage[] = rawMessages.map((item: { role?: string; content?: unknown }) => {
+    const recentMessages = rawMessages.slice(-12);\n    const messages: ModelMessage[] = recentMessages.map((item: { role?: string; content?: unknown }) => {
       const role = item?.role;
       if (!['user', 'assistant'].includes(String(role))) throw new Error('INVALID_MESSAGE');
 
