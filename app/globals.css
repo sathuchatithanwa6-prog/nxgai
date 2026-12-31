@@ -113,3 +113,51 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(110,125,160,.13),transpar
   .user-message .message-content{max-width:82%}
   .assistant-message .message-content{max-width:84%}
 }
+
+
+/* Fluid sidebar reveal: layered slide, blur and staggered navigation */
+@media(max-width:720px){
+  .sidebar{
+    transition:transform .58s cubic-bezier(.16,1,.3,1),visibility 0s linear .58s,box-shadow .4s ease!important;
+    animation:none!important;
+    will-change:transform;
+  }
+  .sidebar.sidebar-open{
+    transition:transform .62s cubic-bezier(.16,1,.3,1),visibility 0s!important;
+  }
+  .sidebar > *{
+    opacity:0;
+    transform:translate3d(-22px,0,0);
+    filter:blur(5px);
+    transition:opacity .38s ease,transform .55s cubic-bezier(.16,1,.3,1),filter .45s ease;
+  }
+  .sidebar.sidebar-open > *{
+    opacity:1;
+    transform:translate3d(0,0,0);
+    filter:blur(0);
+  }
+  .sidebar.sidebar-open .sidebar-head{transition-delay:.08s}
+  .sidebar.sidebar-open .new-chat{transition-delay:.13s}
+  .sidebar.sidebar-open .side-label{transition-delay:.18s}
+  .sidebar.sidebar-open .nav-item:nth-of-type(1){transition-delay:.23s}
+  .sidebar.sidebar-open .nav-item:nth-of-type(2){transition-delay:.29s}
+  .sidebar.sidebar-open .nav-item:nth-of-type(3){transition-delay:.35s}
+  .sidebar.sidebar-open .sidebar-bottom{transition-delay:.42s}
+  .sidebar-backdrop{
+    opacity:0;
+    animation:menuBackdropIn .42s ease forwards;
+  }
+  .topbar .menu-active svg{
+    transform:rotate(90deg) scale(.92);
+  }
+  .topbar .top-icon svg{transition:transform .42s cubic-bezier(.16,1,.3,1)}
+}
+@media(min-width:721px){
+  .sidebar{transition:width .48s cubic-bezier(.16,1,.3,1),flex-basis .48s cubic-bezier(.16,1,.3,1),padding .48s ease,border-color .35s ease,opacity .25s ease!important}
+  .topbar .menu-active svg{transform:rotate(90deg) scale(.92)}
+  .topbar .top-icon svg{transition:transform .42s cubic-bezier(.16,1,.3,1)}
+}
+@keyframes menuBackdropIn{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .sidebar,.sidebar > *,.topbar .top-icon svg{transition:none!important;animation:none!important}
+}
