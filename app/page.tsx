@@ -20,6 +20,7 @@ export default function Home() {
   const [publishing, setPublishing] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState('');
   const [publishError, setPublishError] = useState('');
+  const [publishStatus, setPublishStatus] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, loading]);
@@ -52,7 +53,7 @@ export default function Home() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'สร้างเว็บไซต์ไม่สำเร็จ');
       if (typeof data.html !== 'string' || !data.html.trim()) throw new Error('AI ไม่ได้ส่งโค้ดเว็บไซต์กลับมา');
-      setHtml(data.html); setShowCode(false);
+      setHtml(data.html); setShowCode(false); setPublishedUrl(''); setPublishError(''); setPublishStatus('');
     } catch (err) { setBuildError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาด'); }
     finally { setBuilding(false); }
   }
@@ -73,7 +74,7 @@ export default function Home() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'เผยแพร่เว็บไซต์ไม่สำเร็จ');
       if (typeof data.url !== 'string' || !data.url.startsWith('https://')) throw new Error('Vercel ยังไม่ได้ส่งลิงก์เว็บไซต์กลับมา');
-      setPublishedUrl(data.url);
+      setPublishedUrl(data.url); setPublishStatus(typeof data.status === 'string' ? data.status : 'QUEUED');
     } catch (err) {
       setPublishError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดขณะโฮสต์เว็บไซต์');
     } finally {
@@ -126,7 +127,7 @@ export default function Home() {
                 <div><strong>เผยแพร่เว็บไซต์ขึ้นออนไลน์</strong><p>ใส่รหัสเผยแพร่ที่ตั้งไว้ใน Vercel แล้วกด “โฮสต์เว็บไซต์” เพื่อรับลิงก์จริง</p></div>
                 <input type="password" value={publishKey} onChange={e => setPublishKey(e.target.value)} placeholder="รหัสเผยแพร่ (NXGAI_PUBLISH_KEY)" autoComplete="off" />
                 {publishError && <div className="error-message">{publishError}</div>}
-                {publishedUrl && <div className="publish-success"><span>เว็บไซต์ถูกส่งขึ้น Vercel แล้ว</span><a href={publishedUrl} target="_blank" rel="noreferrer">{publishedUrl}</a><button onClick={() => navigator.clipboard.writeText(publishedUrl)}>คัดลอกลิงก์</button></div>}
+                {publishedUrl && <div className="publish-success"><span>{publishStatus === 'READY' ? 'เว็บไซต์พร้อมใช้งานแล้ว' : `ส่งคำขอแล้ว · สถานะ ${publishStatus} — ลิงก์อาจใช้เวลาสักครู่`}</span><a href={publishedUrl} target="_blank" rel="noreferrer">{publishedUrl}</a><button onClick={() => navigator.clipboard.writeText(publishedUrl)}>คัดลอกลิงก์</button></div>}
               </section>
             </div>
         ) : (
