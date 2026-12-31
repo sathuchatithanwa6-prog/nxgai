@@ -36,7 +36,7 @@ export async function POST(req: Request) {
         : `Build a complete website from this brief:\n${prompt}`,
       maxRetries: 1,
     });
-    let html = result.text.trim().replace(/^\`\`\`(?:html)?\s*/i, '').replace(/\`\`\`\s*$/, '');
+    let html = result.text.trim().replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/, '');
     if (!/^<!doctype html/i.test(html) && !/^<html[\s>]/i.test(html)) {
       return Response.json({ error: 'ผลลัพธ์จาก AI ไม่ใช่เอกสาร HTML ที่สมบูรณ์ กรุณาลองอธิบายใหม่' }, { status: 502 });
     }
