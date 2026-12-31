@@ -94,7 +94,7 @@ export async function POST(req: Request) {
     const awareness = await inspectOwnProject(new URL(req.url).origin);
     const openai = getProvider();
     const result = streamText({
-      model: openai(process.env.AI_MODEL || 'typhoon-v2.5-30b-a3b-instruct'),
+      model: openai.chat(process.env.AI_MODEL || 'typhoon-v2.5-30b-a3b-instruct'),
       system: awareness,
       messages,
       maxRetries: 1,
