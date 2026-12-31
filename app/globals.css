@@ -305,3 +305,61 @@ body{
 @media(prefers-reduced-motion:reduce){
   .shell:before,.shell:after,.brand-mark,.suggestions button,.composer,.message{animation:none!important;transition:none!important}
 }
+
+
+/* Full viewport canvas with natural vertical page scrolling */
+html{
+  width:100%;
+  min-height:100%;
+  height:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  scroll-behavior:smooth;
+  scrollbar-gutter:stable;
+}
+body{
+  width:100%;
+  min-width:0;
+  min-height:100%;
+  height:auto;
+  overflow-x:hidden;
+  overflow-y:visible;
+}
+.shell{
+  width:100%;
+  min-height:100vh;
+  min-height:100svh;
+  height:auto;
+  overflow:visible!important;
+}
+.workspace{
+  width:100%;
+  min-width:0;
+  min-height:100vh;
+  min-height:100svh;
+  height:auto;
+  overflow:visible;
+}
+.conversation{
+  min-height:calc(100vh - 62px);
+  min-height:calc(100svh - 62px);
+  height:auto;
+  overflow:visible;
+}
+.builder{
+  min-height:calc(100vh - 62px);
+  min-height:calc(100svh - 62px);
+  height:auto;
+  overflow:visible;
+  align-content:start;
+}
+.preview-panel{min-height:460px}
+.composer-wrap{flex-shrink:0}
+@media(max-width:720px){
+  .shell,.workspace{min-height:100vh;min-height:100svh;height:auto}
+  .conversation{min-height:calc(100svh - 70px);padding-bottom:24px}
+  .builder{min-height:calc(100svh - 70px);padding-bottom:32px}
+  .preview-panel{min-height:390px}
+  .composer-wrap{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
