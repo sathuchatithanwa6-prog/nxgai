@@ -26,14 +26,18 @@ export default function DiagnosticsPage() {
     }
     let aiStatus = 'ยังไม่ได้ทดสอบ';
     let aiTime = 'ไม่ทราบ';
-    let aiMessage = '';\n    let multiTurn = 'ไม่ทราบ';\n    let aiAnswer = '';
+    let aiMessage = '';
+    let multiTurn = 'ไม่ทราบ';
+    let aiAnswer = '';
     try {
       const aiStarted = performance.now();
-      const response = await fetch('/api/diagnostics', { method: 'POST', cache: 'no-store' });
+      const response = await fetch('/api/diagnostics', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(55000) });
       const result = await response.json().catch(() => ({}));
       aiTime = Math.round(performance.now() - aiStarted) + ' ms';
       aiStatus = result.ok ? 'ตอบกลับสำเร็จ' : 'ไม่สำเร็จ (' + String(result.error || 'UNKNOWN') + ')';
-      aiMessage = String(result.message || '');\n      multiTurn = result.multiTurnPassed === true ? 'ผ่าน' : result.multiTurnPassed === false ? 'ไม่ผ่าน' : 'ไม่มีผลตรวจ';\n      aiAnswer = String(result.answer || '');
+      aiMessage = String(result.message || '');
+      multiTurn = result.multiTurnPassed === true ? 'ผ่าน' : result.multiTurnPassed === false ? 'ไม่ผ่าน' : 'ไม่มีผลตรวจ';
+      aiAnswer = String(result.answer || '');
     } catch (error) {
       aiStatus = 'เชื่อมต่อทดสอบ AI ไม่ได้';
       aiMessage = error instanceof Error ? error.message : 'Network error';
@@ -65,10 +69,12 @@ export default function DiagnosticsPage() {
       'Deployment: ' + String(server.deployment || 'ไม่ทราบ'),
       'ทดสอบ AI จริง: ' + aiStatus,
       'เวลาตอบกลับ AI: ' + aiTime,
+      'ผลทดสอบบทสนทนาหลายข้อความ: ' + multiTurn,
+      'คำตอบจาก AI: ' + (aiAnswer || 'ไม่มี'),
       'รายละเอียดข้อผิดพลาด AI: ' + (aiMessage || 'ไม่มี'),
       'หมายเหตุ: การทดสอบ AI ส่งคำขอสั้น ๆ ไปยังผู้ให้บริการจริง โดยไม่แสดง API key',
     ];
-    setReport(lines.join('\\n'));
+    setReport(lines.join('\n'));
     setStatus(apiStatus === 'HTTP 200' && aiStatus === 'ตอบกลับสำเร็จ' && multiTurn === 'ผ่าน' ? 'ระบบ API และบทสนทนาหลายข้อความผ่าน'  : 'ตรวจเสร็จแล้ว พบรายการที่ต้องตรวจต่อ');
     setRunning(false);
   }
