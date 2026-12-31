@@ -398,3 +398,29 @@ body{
 .plugin-remove:hover{background:rgba(255,255,255,.12)}
 .plugin-note{margin:0;color:#858d98;font-size:12px;line-height:1.8}
 @media(max-width:720px){.plugins-page{min-height:calc(100svh - 70px);padding:24px 15px 34px;gap:16px}.plugin-card{align-items:flex-start}.plugin-card-icon{width:37px;height:37px;flex-basis:37px}.plugin-card-info a{font-size:11px}.plugin-remove{padding:7px 9px}}
+
+
+/* Diagnostics page + reliable dynamic viewport sizing */
+html,body{width:100%;min-width:0;min-height:100%;margin:0;overflow-x:hidden}
+.shell{width:100%;min-height:100dvh;min-height:100svh;display:flex}
+.workspace{flex:1 1 auto;min-width:0;min-height:100dvh;min-height:100svh}
+.conversation,.builder,.plugins-page{width:100%;min-height:calc(100dvh - 62px);min-height:calc(100svh - 62px)}
+.diagnostics-page{width:min(100%,920px);min-height:calc(100dvh - 62px);min-height:calc(100svh - 62px);margin:0 auto;padding:clamp(24px,5vw,58px) clamp(16px,4vw,42px) max(36px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;animation:welcomeReveal .5s ease both}
+.diagnostics-heading .eyebrow{color:#aeb5c0;letter-spacing:3px;font-size:10px;font-weight:700}
+.diagnostics-heading h1{margin:10px 0;font-size:clamp(34px,6vw,54px);line-height:1.2;letter-spacing:-1.8px;color:#f7f8fa}
+.diagnostics-heading h1 span{background:linear-gradient(100deg,#fff,#aeb7c5 58%,#fff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.diagnostics-heading>p:last-child,.diagnostics-note{color:#a8aeb8;font-size:13px;line-height:1.9}
+.diagnostics-card,.diagnostics-result{border:1px solid rgba(255,255,255,.15);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));box-shadow:0 20px 60px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:clamp(17px,3vw,25px)}
+.diagnostics-card-title{display:flex;align-items:center;gap:13px;color:#fff}
+.diagnostics-card-title>div{display:flex;flex-direction:column;gap:4px}
+.diagnostics-card-title strong,.diagnostics-result-head strong{font-size:15px;color:#f5f6f8}
+.diagnostics-card-title span{font-size:12px;color:#aeb5c0}
+.diagnostic-facts{display:grid;gap:13px;margin:23px 0;color:#bfc5ce;font-size:13px}
+.diagnostic-facts>div{display:flex;align-items:center;gap:11px}
+.diagnostic-run{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 17px;border:0;border-radius:12px;background:linear-gradient(145deg,#fff,#c8ced8);color:#090a0c;font-weight:700;cursor:pointer}
+.diagnostic-run:disabled{opacity:.6;cursor:wait}
+.diagnostics-result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.diagnostics-result-head button{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:12px}
+.diagnostics-result pre{margin:0;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.28);color:#d8dde5;font:12px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.diagnostics-note{margin:0;font-size:12px;color:#89919d}
+@media(max-width:720px){.diagnostics-page{min-height:calc(100dvh - 62px);min-height:calc(100svh - 62px);padding:23px 15px max(30px,env(safe-area-inset-bottom));gap:16px}.diagnostics-heading h1{font-size:36px}.diagnostics-result-head{align-items:flex-start;flex-direction:column}}
