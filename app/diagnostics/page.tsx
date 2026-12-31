@@ -66,13 +66,13 @@ export default function DiagnosticsPage() {
       <section className="diagnostics-heading">
         <p className="eyebrow">SYSTEM CHECK · REPORT</p>
         <h1>ตรวจสอบ <span>ปัญหาเว็บไซต์</span></h1>
-        <p>ตรวจการแสดงผลบนมือถือ สถานะอินเทอร์เน็ต และการตอบกลับของ API NXGAI จากนั้นคัดลอกรายงานเพื่อส่งให้ผู้พัฒนาตรวจต่อได้</p>
+        <p>ตรวจการแสดงผลบนมือถือ สถานะ API และทดลองให้โมเดล AI ตอบกลับจริง จากนั้นคัดลอกรายงานเพื่อส่งตรวจต่อได้</p>
       </section>
       <section className="diagnostics-card">
         <div className="diagnostics-card-title"><Activity size={22}/><div><strong>การตรวจสอบระบบ</strong><span>{status}</span></div></div>
         <div className="diagnostic-facts">
           <div><Smartphone size={18}/><span>ขนาดหน้าจอและการเลื่อนหน้าเว็บ</span></div>
-          <div><CheckCircle2 size={18}/><span>สถานะ API และการตั้งค่าฝั่งเซิร์ฟเวอร์</span></div>
+          <div><CheckCircle2 size={18}/><span>สถานะ API และทดลองตอบกลับจาก AI จริง</span></div>
           <div><AlertTriangle size={18}/><span>ตรวจชื่อผู้ให้บริการและโมเดล โดยไม่เปิดเผยรหัสลับ</span></div>
         </div>
         <button className="diagnostic-run" onClick={run} disabled={running}>
@@ -83,7 +83,7 @@ export default function DiagnosticsPage() {
         <div className="diagnostics-result-head"><strong>รายงานผลตรวจสอบ</strong><button onClick={copyReport}><Copy size={16}/>{copied ? 'คัดลอกแล้ว' : 'คัดลอกรายงาน'}</button></div>
         <pre>{report}</pre>
       </section>}
-      <p className="diagnostics-note">ข้อจำกัด: หน้านี้ตรวจเฉพาะ NXGAI และอุปกรณ์ที่เปิดหน้านี้ ยังไม่ได้ตรวจเว็บไซต์ภายนอก เช่น Asanagi Umi โดยตรง และไม่อ่าน API key จริง</p>
+      <p className="diagnostics-note">การทดสอบ AI จะส่งข้อความสั้น ๆ ไปยังผู้ให้บริการจริง โดยไม่แสดง API key ส่วนการตรวจเลื่อนหน้าจะวัดความสูงเอกสารเทียบกับความสูงหน้าจอ</p>
     </main>
   );
 }
