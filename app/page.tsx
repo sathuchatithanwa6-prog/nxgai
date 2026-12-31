@@ -25,6 +25,7 @@ export default function Home() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [plugins, setPlugins] = useState<McpPlugin[]>([]);
+  const [pluginsLoaded, setPluginsLoaded] = useState(false);
   const [pluginName, setPluginName] = useState('');
   const [pluginUrl, setPluginUrl] = useState('');
   const [pluginError, setPluginError] = useState('');
@@ -44,11 +45,13 @@ export default function Home() {
         if (Array.isArray(parsed)) setPlugins(parsed.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.url === 'string'));
       }
     } catch { /* ignore invalid local settings */ }
+    finally { setPluginsLoaded(true); }
   }, []);
   useEffect(() => {
+    if (!pluginsLoaded) return;
     try { localStorage.setItem('nxgai:mcp-plugins', JSON.stringify(plugins)); }
     catch { setPluginError('บันทึกข้อมูลในอุปกรณ์ไม่สำเร็จ'); }
-  }, [plugins]);
+  }, [plugins, pluginsLoaded]);
 
   function addPlugin(event: FormEvent) {
     event.preventDefault();
