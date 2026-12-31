@@ -7,7 +7,7 @@ export const maxDuration = 60;
 function provider() {
   const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('AI_PROVIDER_NOT_CONFIGURED');
-  return createOpenAI({ apiKey, ...(process.env.AI_BASE_URL ? { baseURL: process.env.AI_BASE_URL } : {}) });
+  return createOpenAI({ apiKey, baseURL: process.env.AI_BASE_URL || 'https://api.opentyphoon.ai/v1' });
 }
 
 export async function POST(req: Request) {
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
     const ai = provider();
     const result = await generateText({
-      model: ai(process.env.AI_MODEL || 'gpt-4o-mini'),
+      model: ai(process.env.AI_MODEL || 'typhoon-v2.5-30b-a3b-instruct'),
       system: [
         'You are nxgai, a senior frontend engineer and product designer.',
         'Create complete, polished, responsive single-file websites from the user request.',
