@@ -98,7 +98,7 @@ export default function Home() {
 
   return (
     <main className="shell">
-      {sidebarOpen && <button className="sidebar-backdrop" aria-label="ปิดเมนู" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && <button className="sidebar-backdrop" aria-label="ปิดเมนู" onClick={() => { setSidebarOpen(false); setSidebarCollapsed(false); }} />}
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""} ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <div className="sidebar-head"><a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark"><Bot size={19} /></span><span>nxgai</span></a></div>
         <button className="new-chat" onClick={newChat}><SquarePen size={17} /><span>แชตใหม่</span></button>
@@ -110,7 +110,7 @@ export default function Home() {
       </aside>
 
       <section className="workspace">
-        <header className="topbar"><button className="icon-button top-icon" aria-label="สลับเมนูด้านข้าง" onClick={() => { setSidebarOpen(!sidebarOpen); setSidebarCollapsed(!sidebarCollapsed); }}><Menu size={22} /></button><div className="mobile-brand"><span className="brand-mark"><Bot size={17} /></span> nxgai</div><div className="top-actions"><button className="icon-button top-icon" aria-label="เริ่มแชตใหม่" title="แชตใหม่" onClick={newChat}><SquarePen size={21} /></button><div className="more-wrap"><button className="icon-button top-icon" aria-label="เมนูเพิ่มเติม" onClick={() => setMoreOpen(!moreOpen)}><MoreVertical size={21} /></button>{moreOpen && <div className="more-menu"><button onClick={newChat}><SquarePen size={16} /> แชตใหม่</button><button onClick={() => { setMode("build"); setMoreOpen(false); }}><Code2 size={16} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={16} /> Hosting</a></div>}</div></div></header>
+        <header className="topbar"><button className="icon-button top-icon" aria-label="สลับเมนูด้านข้าง" onClick={() => { setSidebarOpen(current => !current); setSidebarCollapsed(current => !current); }}><Menu size={22} /></button><div className="mobile-brand"><span className="brand-mark"><Bot size={17} /></span> nxgai</div><div className="top-actions"><button className="icon-button top-icon" aria-label="เริ่มแชตใหม่" title="แชตใหม่" onClick={newChat}><SquarePen size={21} /></button><div className="more-wrap"><button className="icon-button top-icon" aria-label="เมนูเพิ่มเติม" onClick={() => setMoreOpen(!moreOpen)}><MoreVertical size={21} /></button>{moreOpen && <div className="more-menu"><button onClick={newChat}><SquarePen size={16} /> แชตใหม่</button><button onClick={() => { setMode("build"); setMoreOpen(false); }}><Code2 size={16} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={16} /> Hosting</a></div>}</div></div></header>
 
         {mode === 'build' ? (
           <div className="builder">
