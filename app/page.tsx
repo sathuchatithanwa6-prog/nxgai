@@ -1,15 +1,17 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowUp, Bot, Code2, ExternalLink, Menu, MoreVertical, Plus, Settings2, SquarePen } from 'lucide-react';
+import { ArrowUp, Bot, Code2, ExternalLink, ImagePlus, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
 
-type Message = { role: 'user' | 'assistant'; content: string };
+type Message = { role: 'user' | 'assistant'; content: string; images?: string[] };
 type Mode = 'chat' | 'build';
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>('chat');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
+  const [images, setImages] = useState<string[]>([]);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [html, setHtml] = useState('');
@@ -30,17 +32,34 @@ export default function Home() {
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, loading]);
 
-  function newChat() { setMessages([]); setInput(''); setError(''); setMode('chat'); setSidebarOpen(false); setMoreOpen(false); }
+  function newChat() { setMessages([]); setInput(''); setImages([]); setError(''); setMode('chat'); setSidebarOpen(false); setMoreOpen(false); }
+
+  async function addImages(files: FileList | null) {
+    if (!files?.length) return;
+    const selected = Array.from(files).filter(file => file.type.startsWith('image/')).slice(0, Math.max(0, 4 - images.length));
+    const encoded = await Promise.all(selected.map(file => new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('อ่านไฟล์ภาพไม่สำเร็จ'));
+      reader.onerror = () => reject(new Error('อ่านไฟล์ภาพไม่สำเร็จ'));
+      reader.readAsDataURL(file);
+    })));
+    setImages(current => [...current, ...encoded].slice(0, 4));
+    if (imageInputRef.current) imageInputRef.current.value = '';
+  }
 
   async function sendMessage(event: FormEvent) {
     event.preventDefault();
     const text = input.trim();
-    if (!text || loading) return;
-    const next = [...messages, { role: 'user' as const, content: text }];
+    if ((!text && images.length === 0) || loading) return;
+    const next = [...messages, { role: 'user' as const, content: text, images }];
+    const payloadMessages = next.map(message => message.images?.length ? {
+      role: message.role,
+      content: [ ...(message.content ? [{ type: 'text', text: message.content }] : []), ...message.images.map(image => ({ type: 'image', image })) ],
+    } : { role: message.role, content: message.content });
     setMessages([...next, { role: 'assistant', content: '' }]);
-    setInput(''); setLoading(true); setError('');
+    setInput(''); setImages([]); setLoading(true); setError('');
     try {
-      const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: next }) });
+      const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: payloadMessages }) });
       if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || 'ไม่สามารถเชื่อมต่อ AI ได้'); }
       if (!response.body) throw new Error('ไม่ได้รับข้อมูลตอบกลับ');
       const reader = response.body.getReader(); const decoder = new TextDecoder(); let answer = '';
@@ -139,9 +158,9 @@ export default function Home() {
         ) : (
           <>
             <div className="conversation">
-              {messages.length === 0 ? <div className="welcome"><div className="welcome-symbol"><Bot size={27} /></div><p className="eyebrow">YOUR AI SPACE</p><h1>คุยและสร้างสรรค์<br /><span>ไปกับ nxgai</span></h1><p className="welcome-copy">ถามเรื่องการเขียนโปรแกรม ออกแบบเว็บไซต์ หรือวางแผนโปรเจกต์ได้ที่นี่</p><div className="suggestions">{['ช่วยอธิบาย Next.js ให้เข้าใจง่าย', 'ช่วยวางโครงสร้างเว็บไซต์', 'ช่วยตรวจสอบโค้ดและหาข้อผิดพลาด'].map(item => <button key={item} onClick={() => setInput(item)}>{item}<ExternalLink size={14} /></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}><div className="avatar">{message.role === 'user' ? 'คุณ' : <Bot size={17} />}</div><div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div></article>)}{error && <div className="error-message">{error}</div>}<div ref={bottomRef} /></div>}
+              {messages.length === 0 ? <div className="welcome"><div className="welcome-symbol"><Bot size={27} /></div><p className="eyebrow">YOUR AI SPACE</p><h1>คุยและสร้างสรรค์<br /><span>ไปกับ nxgai</span></h1><p className="welcome-copy">ถามเรื่องการเขียนโปรแกรม ออกแบบเว็บไซต์ หรือวางแผนโปรเจกต์ได้ที่นี่</p><div className="suggestions">{['ช่วยอธิบาย Next.js ให้เข้าใจง่าย', 'ช่วยวางโครงสร้างเว็บไซต์', 'ช่วยตรวจสอบโค้ดและหาข้อผิดพลาด'].map(item => <button key={item} onClick={() => setInput(item)}>{item}<ExternalLink size={14} /></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}><div className="avatar">{message.role === 'user' ? 'คุณ' : <Bot size={17} />}</div><div className="message-content">{message.images?.length ? <div className="message-images">{message.images.map((src, imageIndex) => <img key={imageIndex} src={src} alt={"ภาพแนบ " + (imageIndex + 1)} />)}</div> : null}{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div></article>)}{error && <div className="error-message">{error}</div>}<div ref={bottomRef} /></div>}
             </div>
-            <div className="composer-wrap"><div className="tools-wrap">{toolsOpen && <div className="tools-menu"><button onClick={() => { setMode("build"); setToolsOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={17} /> เปิด Hosting</a></div>}</div><form className="composer" onSubmit={sendMessage}><button type="button" className="composer-plus" aria-label="เครื่องมือเพิ่มเติม" onClick={() => setToolsOpen(!toolsOpen)}><Plus size={22} /></button><textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(e as unknown as FormEvent); } }} placeholder="ส่งข้อความถึง nxgai..." rows={1} disabled={loading} /><button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="ส่งข้อความ">{loading ? <span className="spinner" /> : <ArrowUp size={21} />}</button></form><p className="disclaimer">nxgai อาจตอบผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง</p></div>
+            <div className="composer-wrap"><input ref={imageInputRef} className="hidden-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onChange={e => { void addImages(e.target.files); }} /><div className="tools-wrap">{toolsOpen && <div className="tools-menu"><button onClick={() => { imageInputRef.current?.click(); setToolsOpen(false); }}><ImagePlus size={17} /> อัปโหลดภาพ</button><button onClick={() => { setMode("build"); setToolsOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={17} /> เปิด Hosting</a></div>}</div>{images.length > 0 && <div className="attachment-strip">{images.map((src, index) => <div className="attachment-preview" key={index}><img src={src} alt={"ภาพที่เลือก " + (index + 1)} /><button type="button" aria-label="นำภาพออก" onClick={() => setImages(current => current.filter((_, i) => i !== index))}><X size={14} /></button></div>)}</div>}<form className="composer" onSubmit={sendMessage}><button type="button" className="composer-plus" aria-label="เครื่องมือเพิ่มเติม" onClick={() => setToolsOpen(!toolsOpen)}><Plus size={22} /></button><textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(e as unknown as FormEvent); } }} placeholder="ส่งข้อความถึง nxgai..." rows={1} disabled={loading} /><button className="send-button" type="submit" disabled={(!input.trim() && images.length === 0) || loading} aria-label="ส่งข้อความ">{loading ? <span className="spinner" /> : <ArrowUp size={21} />}</button></form><p className="disclaimer">nxgai อาจตอบผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง</p></div>
           </>
         )}
       </section>
