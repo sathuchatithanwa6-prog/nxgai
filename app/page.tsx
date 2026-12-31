@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowUp, Bot, Code2, ExternalLink, ImagePlus, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
+import { Activity, ArrowUp, Bot, Code2, ExternalLink, ImagePlus, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
 
 type Message = { role: 'user' | 'assistant'; content: string; images?: string[] };
 type Mode = 'chat' | 'build' | 'plugins';
@@ -197,6 +197,7 @@ export default function Home() {
         <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('build'); setSidebarOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button>
         <button className={mode === 'chat' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('chat'); setSidebarOpen(false); }}><Bot size={17} /> AI Chat</button>
         <button className={mode === 'plugins' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('plugins'); setSidebarOpen(false); }}><Settings2 size={17} /> ปลั๊กอิน MCP</button>
+        <a className="nav-item" href="/diagnostics"><Activity size={17} /> ตรวจสอบปัญหา</a>
         <a className="nav-item" href="/hosting"><Settings2 size={17} /> Hosting</a>
         <div className="sidebar-bottom"><span className="status-dot" /> nxgai workspace</div>
       </aside>
