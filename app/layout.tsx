@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'nxgai — AI Chat',
-  description: 'คุย คิด และสร้างสรรค์ไปกับ nxgai',
+  title: 'nxgai — AI Website Builder',
+  description: 'สร้างและแก้ไขเว็บไซต์ด้วย AI พร้อม Live Preview จาก nxgai',
   applicationName: 'nxgai',
 };
 
