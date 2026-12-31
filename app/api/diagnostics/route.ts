@@ -3,7 +3,7 @@ import { generateText } from 'ai';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 20;
+export const maxDuration = 60;
 
 function settings() {
   const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
@@ -39,7 +39,7 @@ export async function POST() {
     return Response.json({ ok: false, error: 'AI_API_KEY_NOT_CONFIGURED' }, { status: 503 });
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 18000);
+  const timeout = setTimeout(() => controller.abort(), 50000);
   try {
     const provider = createOpenAI({ apiKey: config.apiKey, baseURL: config.baseURL });
     const started = Date.now();
@@ -52,7 +52,7 @@ export async function POST() {
       model: provider.chat(config.model),
       system: 'ตอบตามบริบทของบทสนทนาอย่างแม่นยำ',
       messages: conversation,
-      maxOutputTokens: 24,
+      maxOutputTokens: 32,
       temperature: 0,
       maxRetries: 0,
       abortSignal: controller.signal,
