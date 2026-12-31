@@ -55,7 +55,7 @@ export default function Home() {
   useEffect(() => {
     if (!sessionsReady || messages.length === 0 || mode !== 'chat') return;
     const firstUserMessage = messages.find(message => message.role === 'user' && message.content.trim());
-    const title = (firstUserMessage?.content || 'แชทใหม่').replace(/\\s+/g, ' ').slice(0, 54);
+    const title = (firstUserMessage?.content || 'แชทใหม่').replace(/\s+/g, ' ').slice(0, 54);
     const id = activeChatId || crypto.randomUUID();
     if (!activeChatId) setActiveChatId(id);
     const safeMessages = messages.map(message => ({ role: message.role, content: message.content } as Message));
