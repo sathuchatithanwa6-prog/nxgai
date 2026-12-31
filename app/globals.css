@@ -96,3 +96,20 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(110,125,160,.13),transpar
 .attachment-preview button{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(12,14,20,.82);color:#fff;cursor:pointer}
 .message-images{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .message-images img{width:auto;height:auto;max-width:min(100%,320px);max-height:300px;object-fit:contain;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
+
+
+/* Distinct chat sides: user on the right, NXGAI on the left */
+.messages{width:min(100%,860px)}
+.message{width:100%;display:flex;align-items:flex-start;gap:12px}
+.user-message{justify-content:flex-end;flex-direction:row-reverse}
+.user-message .message-content{width:fit-content;max-width:min(78%,680px);margin-left:auto;text-align:left;border-radius:17px 5px 17px 17px!important;background:rgba(255,255,255,.105)!important}
+.user-message .avatar{order:0;flex:0 0 31px}
+.assistant-message{justify-content:flex-start;flex-direction:row}
+.assistant-message .message-content{width:fit-content;max-width:min(82%,720px);margin-right:auto;text-align:left}
+.assistant-message .avatar{flex:0 0 31px}
+@media(max-width:720px){
+  .messages{width:100%}
+  .message{gap:9px;margin-bottom:22px}
+  .user-message .message-content{max-width:82%}
+  .assistant-message .message-content{max-width:84%}
+}
