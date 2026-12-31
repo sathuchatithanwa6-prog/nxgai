@@ -97,13 +97,14 @@ export default function Home() {
         <div className="side-label">WORKSPACE</div>
         <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => setMode('build')}><span>▧</span> สร้างเว็บไซต์</button>
         <button className={mode === 'chat' ? 'nav-item active' : 'nav-item'} onClick={() => setMode('chat')}><span>◌</span> AI Chat</button>
+        <a className="nav-item" href="/hosting"><span>▣</span> Hosting จริง</a>
         <div className="sidebar-bottom"><span className="status-dot" /> nxgai workspace</div>
       </aside>
 
       <section className="workspace">
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-mark">✳</span> nxgai</div>
-          <div className="topbar-right"><span className="model-label">AI WEBSITE BUILDER</span><span className="connection-label"><i /> WORKSPACE</span></div>
+          <div className="topbar-right"><a href="/hosting" className="model-label">HOSTING จริง ↗</a><span className="model-label">AI WEBSITE BUILDER</span><span className="connection-label"><i /> WORKSPACE</span></div>
         </header>
 
         {mode === 'build' ? (
