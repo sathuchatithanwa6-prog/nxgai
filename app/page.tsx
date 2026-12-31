@@ -1,12 +1,13 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import { ArrowUp, Bot, Code2, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
 
 type Message = { role: 'user' | 'assistant'; content: string };
 type Mode = 'chat' | 'build';
 
 export default function Home() {
-  const [mode, setMode] = useState<Mode>('build');
+  const [mode, setMode] = useState<Mode>('chat');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -16,6 +17,9 @@ export default function Home() {
   const [building, setBuilding] = useState(false);
   const [buildError, setBuildError] = useState('');
   const [showCode, setShowCode] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [publishKey, setPublishKey] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState('');
@@ -24,6 +28,8 @@ export default function Home() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, loading]);
+
+  function newChat() { setMessages([]); setInput(''); setError(''); setMode('chat'); setSidebarOpen(false); setMoreOpen(false); }
 
   async function sendMessage(event: FormEvent) {
     event.preventDefault();
@@ -91,21 +97,19 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <aside className="sidebar">
-        <a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark">✳</span><span>nxgai</span></a>
-        <button className="new-chat" onClick={() => { setMessages([]); setHtml(''); setBuildPrompt(''); setError(''); setBuildError(''); }}>＋ <span>โปรเจกต์ใหม่</span></button>
+      {sidebarOpen && <button className="sidebar-backdrop" aria-label="ปิดเมนู" onClick={() => setSidebarOpen(false)} />}
+      <aside className={sidebarOpen ? "sidebar sidebar-open" : "sidebar"}>
+        <div className="sidebar-head"><a className="brand" href="/" aria-label="nxgai home"><span className="brand-mark"><Bot size={19} /></span><span>nxgai</span></a><button className="icon-button close-sidebar" aria-label="ปิดเมนู" onClick={() => setSidebarOpen(false)}><X size={20} /></button></div>
+        <button className="new-chat" onClick={newChat}><SquarePen size={17} /><span>แชตใหม่</span></button>
         <div className="side-label">WORKSPACE</div>
-        <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => setMode('build')}><span>▧</span> สร้างเว็บไซต์</button>
-        <button className={mode === 'chat' ? 'nav-item active' : 'nav-item'} onClick={() => setMode('chat')}><span>◌</span> AI Chat</button>
-        <a className="nav-item" href="/hosting"><span>▣</span> Hosting จริง</a>
+        <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('build'); setSidebarOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button>
+        <button className={mode === 'chat' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('chat'); setSidebarOpen(false); }}><Bot size={17} /> AI Chat</button>
+        <a className="nav-item" href="/hosting"><Settings2 size={17} /> Hosting</a>
         <div className="sidebar-bottom"><span className="status-dot" /> nxgai workspace</div>
       </aside>
 
       <section className="workspace">
-        <header className="topbar">
-          <div className="mobile-brand"><span className="brand-mark">✳</span> nxgai</div>
-          <div className="topbar-right"><a href="/hosting" className="model-label">HOSTING จริง ↗</a><span className="model-label">AI WEBSITE BUILDER</span><span className="connection-label"><i /> WORKSPACE</span></div>
-        </header>
+        <header className="topbar"><button className="icon-button top-icon" aria-label="เปิดเมนู" onClick={() => setSidebarOpen(true)}><Menu size={22} /></button><div className="mobile-brand"><span className="brand-mark"><Bot size={17} /></span> nxgai</div><div className="top-actions"><button className="icon-button top-icon" aria-label="เริ่มแชตใหม่" title="แชตใหม่" onClick={newChat}><SquarePen size={21} /></button><div className="more-wrap"><button className="icon-button top-icon" aria-label="เมนูเพิ่มเติม" onClick={() => setMoreOpen(!moreOpen)}><MoreVertical size={21} /></button>{moreOpen && <div className="more-menu"><button onClick={newChat}><SquarePen size={16} /> แชตใหม่</button><button onClick={() => { setMode("build"); setMoreOpen(false); }}><Code2 size={16} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={16} /> Hosting</a></div>}</div></div></header>
 
         {mode === 'build' ? (
           <div className="builder">
@@ -134,9 +138,9 @@ export default function Home() {
         ) : (
           <>
             <div className="conversation">
-              {messages.length === 0 ? <div className="welcome"><div className="welcome-symbol">✳</div><p className="eyebrow">YOUR AI SPACE</p><h1>คุยและสร้างสรรค์<br /><span>ไปกับ nxgai</span></h1><p className="welcome-copy">ถามเรื่องการเขียนโปรแกรม ออกแบบเว็บไซต์ หรือวางแผนโปรเจกต์ได้ที่นี่</p><div className="suggestions">{['ช่วยอธิบาย Next.js ให้เข้าใจง่าย', 'ช่วยวางโครงสร้างเว็บไซต์', 'ช่วยตรวจสอบโค้ดและหาข้อผิดพลาด'].map(item => <button key={item} onClick={() => setInput(item)}>{item}<span>↗</span></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}><div className="avatar">{message.role === 'user' ? 'คุณ' : '✳'}</div><div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div></article>)}{error && <div className="error-message">{error}</div>}<div ref={bottomRef} /></div>}
+              {messages.length === 0 ? <div className="welcome"><div className="welcome-symbol"><Bot size={27} /></div><p className="eyebrow">YOUR AI SPACE</p><h1>คุยและสร้างสรรค์<br /><span>ไปกับ nxgai</span></h1><p className="welcome-copy">ถามเรื่องการเขียนโปรแกรม ออกแบบเว็บไซต์ หรือวางแผนโปรเจกต์ได้ที่นี่</p><div className="suggestions">{['ช่วยอธิบาย Next.js ให้เข้าใจง่าย', 'ช่วยวางโครงสร้างเว็บไซต์', 'ช่วยตรวจสอบโค้ดและหาข้อผิดพลาด'].map(item => <button key={item} onClick={() => setInput(item)}>{item}<span>↗</span></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}><div className="avatar">{message.role === 'user' ? 'คุณ' : '✳'}</div><div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div></article>)}{error && <div className="error-message">{error}</div>}<div ref={bottomRef} /></div>}
             </div>
-            <div className="composer-wrap"><form className="composer" onSubmit={sendMessage}><textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(e as unknown as FormEvent); } }} placeholder="ส่งข้อความถึง nxgai..." rows={1} disabled={loading} /><button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="ส่งข้อความ">{loading ? <span className="spinner" /> : '↑'}</button></form><p className="disclaimer">nxgai อาจตอบผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง</p></div>
+            <div className="composer-wrap"><div className="tools-wrap">{toolsOpen && <div className="tools-menu"><button onClick={() => { setMode("build"); setToolsOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={17} /> เปิด Hosting</a></div>}</div><form className="composer" onSubmit={sendMessage}><button type="button" className="composer-plus" aria-label="เครื่องมือเพิ่มเติม" onClick={() => setToolsOpen(!toolsOpen)}><Plus size={22} /></button><textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(e as unknown as FormEvent); } }} placeholder="ส่งข้อความถึง nxgai..." rows={1} disabled={loading} /><button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="ส่งข้อความ">{loading ? <span className="spinner" /> : <ArrowUp size={21} />}</button></form><p className="disclaimer">nxgai อาจตอบผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง</p></div>
           </>
         )}
       </section>
