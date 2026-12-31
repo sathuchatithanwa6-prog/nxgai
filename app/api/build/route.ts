@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
     const ai = provider();
     const result = await generateText({
-      model: ai(process.env.AI_MODEL || 'typhoon-v2.5-30b-a3b-instruct'),
+      model: ai.chat(process.env.AI_MODEL || 'typhoon-v2.5-30b-a3b-instruct'),
       system: [
         'You are nxgai, a senior frontend engineer and product designer.',
         'Create complete, polished, responsive single-file websites from the user request.',
