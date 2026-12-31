@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowUp, Bot, Code2, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
+import { ArrowUp, Bot, Code2, ExternalLink, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
 
 type Message = { role: 'user' | 'assistant'; content: string };
 type Mode = 'chat' | 'build';
@@ -118,7 +118,7 @@ export default function Home() {
               <form className="build-composer" onSubmit={buildWebsite}>
                 <label htmlFor="build-prompt">อธิบายเว็บไซต์ที่ต้องการสร้าง</label>
                 <textarea id="build-prompt" value={buildPrompt} onChange={e => setBuildPrompt(e.target.value)} placeholder="เช่น สร้างเว็บไซต์พอร์ตโฟลิโอสีดำขาว มีหน้าแนะนำตัว ผลงาน และช่องทางติดต่อ..." rows={5} disabled={building} />
-                <div className="build-actions"><span>HTML · CSS · JavaScript</span><button className="build-button" type="submit" disabled={!buildPrompt.trim() || building}>{building ? <><span className="spinner" /> กำลังสร้าง...</> : <>สร้างเว็บไซต์ <span>↗</span></>}</button></div>
+                <div className="build-actions"><span>HTML · CSS · JavaScript</span><button className="build-button" type="submit" disabled={!buildPrompt.trim() || building}>{building ? <><span className="spinner" /> กำลังสร้าง...</> : <>สร้างเว็บไซต์ <ExternalLink size={14} /></>}</button></div>
               </form>
               {buildError && <div className="error-message">{buildError}</div>}
               <div className="prompt-examples"><span>ลองเริ่มจาก</span>{['เว็บไซต์ร้านค้าออนไลน์', 'เว็บแนะนำแอปพลิเคชัน', 'หน้า Landing Page สไตล์มินิมอล'].map(item => <button key={item} onClick={() => setBuildPrompt(item)}>{item}</button>)}</div>
@@ -126,7 +126,7 @@ export default function Home() {
             </section>
             <section className="preview-panel">
               <div className="preview-toolbar"><div className="window-dots"><i /><i /><i /></div><span>LIVE PREVIEW</span><div className="preview-tools"><button onClick={() => setShowCode(!showCode)} disabled={!html}>{showCode ? 'ดูหน้าเว็บ' : 'ดูโค้ด'}</button><button onClick={downloadHtml} disabled={!html}>ดาวน์โหลด</button><button className="publish-button" onClick={publishWebsite} disabled={!html || publishing}>{publishing ? 'กำลังโฮสต์...' : 'โฮสต์เว็บไซต์ ↗'}</button></div></div>
-              {html ? (showCode ? <pre className="code-view">{html}</pre> : <iframe className="preview-frame" title="ตัวอย่างเว็บไซต์ที่สร้างด้วย nxgai" sandbox="allow-scripts" srcDoc={html} />) : <div className="preview-empty"><div className="preview-icon">⌘</div><strong>พื้นที่แสดงตัวอย่างเว็บไซต์</strong><p>เมื่อ AI สร้างเว็บไซต์เสร็จ ผลลัพธ์จะแสดงที่นี่</p><span>YOUR PREVIEW WILL APPEAR HERE</span></div>}
+              {html ? (showCode ? <pre className="code-view">{html}</pre> : <iframe className="preview-frame" title="ตัวอย่างเว็บไซต์ที่สร้างด้วย nxgai" sandbox="allow-scripts" srcDoc={html} />) : <div className="preview-empty"><div className="preview-icon"><Code2 size={24} /></div><strong>พื้นที่แสดงตัวอย่างเว็บไซต์</strong><p>เมื่อ AI สร้างเว็บไซต์เสร็จ ผลลัพธ์จะแสดงที่นี่</p><span>YOUR PREVIEW WILL APPEAR HERE</span></div>}
             </section>
               <section className="publish-panel">
                 <div><strong>เผยแพร่เว็บไซต์ขึ้นออนไลน์</strong><p>ใส่รหัสเผยแพร่ที่ตั้งไว้ใน Vercel แล้วกด “โฮสต์เว็บไซต์” เพื่อรับลิงก์จริง</p></div>
@@ -138,7 +138,7 @@ export default function Home() {
         ) : (
           <>
             <div className="conversation">
-              {messages.length === 0 ? <div className="welcome"><div className="welcome-symbol"><Bot size={27} /></div><p className="eyebrow">YOUR AI SPACE</p><h1>คุยและสร้างสรรค์<br /><span>ไปกับ nxgai</span></h1><p className="welcome-copy">ถามเรื่องการเขียนโปรแกรม ออกแบบเว็บไซต์ หรือวางแผนโปรเจกต์ได้ที่นี่</p><div className="suggestions">{['ช่วยอธิบาย Next.js ให้เข้าใจง่าย', 'ช่วยวางโครงสร้างเว็บไซต์', 'ช่วยตรวจสอบโค้ดและหาข้อผิดพลาด'].map(item => <button key={item} onClick={() => setInput(item)}>{item}<span>↗</span></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}><div className="avatar">{message.role === 'user' ? 'คุณ' : '✳'}</div><div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div></article>)}{error && <div className="error-message">{error}</div>}<div ref={bottomRef} /></div>}
+              {messages.length === 0 ? <div className="welcome"><div className="welcome-symbol"><Bot size={27} /></div><p className="eyebrow">YOUR AI SPACE</p><h1>คุยและสร้างสรรค์<br /><span>ไปกับ nxgai</span></h1><p className="welcome-copy">ถามเรื่องการเขียนโปรแกรม ออกแบบเว็บไซต์ หรือวางแผนโปรเจกต์ได้ที่นี่</p><div className="suggestions">{['ช่วยอธิบาย Next.js ให้เข้าใจง่าย', 'ช่วยวางโครงสร้างเว็บไซต์', 'ช่วยตรวจสอบโค้ดและหาข้อผิดพลาด'].map(item => <button key={item} onClick={() => setInput(item)}>{item}<span>↗</span></button>)}</div></div> : <div className="messages">{messages.map((message, index) => <article className={message.role === 'user' ? 'message user-message' : 'message assistant-message'} key={index}><div className="avatar">{message.role === 'user' ? 'คุณ' : <Bot size={17} />}</div><div className="message-content">{message.content || (loading ? <span className="typing"><i /><i /><i /></span> : '')}</div></article>)}{error && <div className="error-message">{error}</div>}<div ref={bottomRef} /></div>}
             </div>
             <div className="composer-wrap"><div className="tools-wrap">{toolsOpen && <div className="tools-menu"><button onClick={() => { setMode("build"); setToolsOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={17} /> เปิด Hosting</a></div>}</div><form className="composer" onSubmit={sendMessage}><button type="button" className="composer-plus" aria-label="เครื่องมือเพิ่มเติม" onClick={() => setToolsOpen(!toolsOpen)}><Plus size={22} /></button><textarea value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(e as unknown as FormEvent); } }} placeholder="ส่งข้อความถึง nxgai..." rows={1} disabled={loading} /><button className="send-button" type="submit" disabled={!input.trim() || loading} aria-label="ส่งข้อความ">{loading ? <span className="spinner" /> : <ArrowUp size={21} />}</button></form><p className="disclaimer">nxgai อาจตอบผิดพลาดได้ โปรดตรวจสอบข้อมูลสำคัญอีกครั้ง</p></div>
           </>
