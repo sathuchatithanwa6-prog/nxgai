@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     }
 
     const openai = getProvider();
-    const modelName = hasImages ? visionModel! : ('typhoon-v2.5-30b-a3-instruct');
+    const modelName = hasImages ? visionModel! : ('typhoon-v2.5-30b-a3b-instruct');
     const result = streamText({
       model: openai.chat(modelName),
       system: 'คุณคือ nxgai ผู้ช่วย AI ตอบภาษาเดียวกับผู้ใช้ ตอบตรงคำถาม กระชับ ชัดเจน เริ่มตอบทันที ไม่ตรวจเว็บไซต์หรือไฟล์โครงการโดยไม่จำเป็น หากได้รับภาพให้วิเคราะห์ภาพที่แนบมาโดยตรง และอย่าเดาสิ่งที่มองไม่เห็น',
