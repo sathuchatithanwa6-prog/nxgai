@@ -438,3 +438,16 @@ body{height:auto!important;min-height:100%!important;overflow-x:hidden!important
   .conversation{min-height:calc(100svh - 70px)!important;padding-bottom:28px!important}
   .builder,.plugins-page{min-height:calc(100svh - 70px)!important}
 }
+
+
+/* Full-height app viewport: account for mobile browser chrome */
+html,body{width:100%;min-width:0;min-height:100%;margin:0}
+body{min-height:100dvh}
+#__next{min-height:100dvh}
+.shell{width:100%;min-height:100dvh;min-height:100svh;display:flex;align-items:stretch}
+.workspace{width:100%;min-width:0;min-height:100dvh;min-height:100svh;display:flex;flex-direction:column}
+.topbar{flex:0 0 70px}
+.conversation{flex:1 0 auto;min-height:calc(100dvh - 70px);min-height:calc(100svh - 70px)}
+.composer-wrap{flex-shrink:0}
+@media(min-width:721px){.topbar{flex-basis:62px}.conversation{min-height:calc(100dvh - 62px);min-height:calc(100svh - 62px)}}
+@media(max-width:720px){.shell,.workspace{min-height:100dvh;min-height:100svh}.conversation{min-height:calc(100dvh - 70px);min-height:calc(100svh - 70px)}}
