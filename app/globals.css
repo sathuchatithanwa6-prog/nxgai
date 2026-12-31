@@ -451,3 +451,25 @@ body{min-height:100dvh}
 .composer-wrap{flex-shrink:0}
 @media(min-width:721px){.topbar{flex-basis:62px}.conversation{min-height:calc(100dvh - 62px);min-height:calc(100svh - 62px)}}
 @media(max-width:720px){.shell,.workspace{min-height:100dvh;min-height:100svh}.conversation{min-height:calc(100dvh - 70px);min-height:calc(100svh - 70px)}}
+
+
+/* Final viewport sizing: use the live mobile viewport, keep document scrolling */
+html,body{width:100%;min-width:0;min-height:100%;margin:0;overflow-x:hidden}
+html{height:auto;overflow-y:auto}
+body{height:auto;min-height:100dvh;overflow-y:auto}
+.shell{width:100%;min-height:100dvh;height:auto;display:flex;align-items:stretch;overflow:visible!important}
+.workspace{width:100%;min-width:0;min-height:100dvh;height:auto;display:flex;flex-direction:column;overflow:visible!important}
+.topbar{flex:0 0 70px}
+.conversation{flex:1 0 auto;min-height:calc(100dvh - 180px);height:auto;overflow:visible}
+.builder,.plugins-page,.diagnostics-page{min-height:calc(100dvh - 70px)}
+.composer-wrap{flex-shrink:0}
+@media(min-width:721px){
+  .topbar{flex-basis:62px}
+  .conversation{min-height:calc(100dvh - 172px)}
+}
+@media(max-width:720px){
+  .shell,.workspace{min-height:100dvh}
+  .topbar{flex-basis:70px}
+  .conversation{min-height:calc(100dvh - 180px);padding-bottom:24px}
+  .builder,.plugins-page,.diagnostics-page{min-height:calc(100dvh - 70px)}
+}
