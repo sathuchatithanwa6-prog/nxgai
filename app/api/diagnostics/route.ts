@@ -14,7 +14,7 @@ function settings() {
     apiKey,
     baseURL,
     provider,
-    model: process.env.AI_TEXT_MODEL || 'typhoon-v2.1-12b-instruct',
+    model: 'typhoon-v2.5-30b-a3-instruct',
   };
 }
 
