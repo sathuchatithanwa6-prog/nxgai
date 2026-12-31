@@ -70,3 +70,9 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(110,125,160,.13),transpar
 @media(hover:hover){.build-composer:hover,.preview-panel:hover,.publish-panel:hover{border-color:rgba(255,255,255,.2)!important;box-shadow:0 22px 65px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.11)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:720px){.sidebar{background:rgba(12,14,18,.78)!important}.composer{backdrop-filter:blur(28px) saturate(155%);-webkit-backdrop-filter:blur(28px) saturate(155%)}}
+
+/* Desktop sidebar collapse toggle */
+@media(min-width:721px){
+  .sidebar{width:248px;flex-basis:248px;overflow:hidden;transition:width .28s ease,flex-basis .28s ease,padding .28s ease,border-color .28s ease}
+  .sidebar.sidebar-collapsed{width:0;flex-basis:0;padding-left:0;padding-right:0;border-right-color:transparent!important}
+}
