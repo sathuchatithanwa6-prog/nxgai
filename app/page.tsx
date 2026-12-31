@@ -4,7 +4,8 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowUp, Bot, Code2, ExternalLink, ImagePlus, Menu, MoreVertical, Plus, Settings2, SquarePen, X } from 'lucide-react';
 
 type Message = { role: 'user' | 'assistant'; content: string; images?: string[] };
-type Mode = 'chat' | 'build';
+type Mode = 'chat' | 'build' | 'plugins';
+type McpPlugin = { id: string; name: string; url: string; createdAt: number };
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>('chat');
@@ -23,6 +24,10 @@ export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [plugins, setPlugins] = useState<McpPlugin[]>([]);
+  const [pluginName, setPluginName] = useState('');
+  const [pluginUrl, setPluginUrl] = useState('');
+  const [pluginError, setPluginError] = useState('');
   const [publishKey, setPublishKey] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState('');
@@ -31,6 +36,36 @@ export default function Home() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), [messages, loading]);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('nxgai:mcp-plugins');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setPlugins(parsed.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.url === 'string'));
+      }
+    } catch { /* ignore invalid local settings */ }
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem('nxgai:mcp-plugins', JSON.stringify(plugins)); }
+    catch { setPluginError('บันทึกข้อมูลในอุปกรณ์ไม่สำเร็จ'); }
+  }, [plugins]);
+
+  function addPlugin(event: FormEvent) {
+    event.preventDefault();
+    const name = pluginName.trim();
+    const rawUrl = pluginUrl.trim();
+    if (!name || !rawUrl) { setPluginError('กรอกชื่อและ MCP link ให้ครบ'); return; }
+    let parsed: URL;
+    try { parsed = new URL(rawUrl); } catch { setPluginError('รูปแบบลิงก์ไม่ถูกต้อง'); return; }
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+      setPluginError('ใช้ลิงก์ HTTPS ที่ไม่มีข้อมูลล็อกอินฝังอยู่เท่านั้น'); return;
+    }
+    if (plugins.some(item => item.url === parsed.toString())) { setPluginError('มี MCP link นี้อยู่แล้ว'); return; }
+    setPlugins(current => [...current, { id: crypto.randomUUID(), name, url: parsed.toString(), createdAt: Date.now() }]);
+    setPluginName(''); setPluginUrl(''); setPluginError('');
+  }
+
+  function removePlugin(id: string) { setPlugins(current => current.filter(item => item.id !== id)); }
 
   function newChat() { setMessages([]); setInput(''); setImages([]); setError(''); setMode('chat'); setSidebarOpen(false); setMoreOpen(false); }
 
@@ -158,12 +193,13 @@ export default function Home() {
         <div className="side-label">WORKSPACE</div>
         <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('build'); setSidebarOpen(false); }}><Code2 size={17} /> สร้างเว็บไซต์</button>
         <button className={mode === 'chat' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('chat'); setSidebarOpen(false); }}><Bot size={17} /> AI Chat</button>
+        <button className={mode === 'plugins' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('plugins'); setSidebarOpen(false); }}><Settings2 size={17} /> ปลั๊กอิน MCP</button>
         <a className="nav-item" href="/hosting"><Settings2 size={17} /> Hosting</a>
         <div className="sidebar-bottom"><span className="status-dot" /> nxgai workspace</div>
       </aside>
 
       <section className="workspace">
-        <header className="topbar"><button className={`icon-button top-icon ${sidebarOpen || sidebarCollapsed ? 'menu-active' : ''}`} aria-label="สลับเมนูด้านข้าง" onClick={() => { setSidebarOpen(current => !current); setSidebarCollapsed(current => !current); }}><Menu size={22} /></button><div className="mobile-brand"><span className="brand-mark"><Bot size={17} /></span> nxgai</div><div className="top-actions"><button className="icon-button top-icon" aria-label="เริ่มแชตใหม่" title="แชตใหม่" onClick={newChat}><SquarePen size={21} /></button><div className="more-wrap"><button className="icon-button top-icon" aria-label="เมนูเพิ่มเติม" onClick={() => setMoreOpen(!moreOpen)}><MoreVertical size={21} /></button>{moreOpen && <div className="more-menu"><button onClick={newChat}><SquarePen size={16} /> แชตใหม่</button><button onClick={() => { setMode("build"); setMoreOpen(false); }}><Code2 size={16} /> สร้างเว็บไซต์</button><a href="/hosting"><Settings2 size={16} /> Hosting</a></div>}</div></div></header>
+        <header className="topbar"><button className={`icon-button top-icon ${sidebarOpen || sidebarCollapsed ? 'menu-active' : ''}`} aria-label="สลับเมนูด้านข้าง" onClick={() => { setSidebarOpen(current => !current); setSidebarCollapsed(current => !current); }}><Menu size={22} /></button><div className="mobile-brand"><span className="brand-mark"><Bot size={17} /></span> nxgai</div><div className="top-actions"><button className="icon-button top-icon" aria-label="เริ่มแชตใหม่" title="แชตใหม่" onClick={newChat}><SquarePen size={21} /></button><div className="more-wrap"><button className="icon-button top-icon" aria-label="เมนูเพิ่มเติม" onClick={() => setMoreOpen(!moreOpen)}><MoreVertical size={21} /></button>{moreOpen && <div className="more-menu"><button onClick={newChat}><SquarePen size={16} /> แชตใหม่</button><button onClick={() => { setMode("build"); setMoreOpen(false); }}><Code2 size={16} /> สร้างเว็บไซต์</button><button onClick={() => { setMode("plugins"); setMoreOpen(false); }}><Settings2 size={16} /> ปลั๊กอิน MCP</button><a href="/hosting"><Settings2 size={16} /> Hosting</a></div>}</div></div></header>
 
         {mode === 'build' ? (
           <div className="builder">
@@ -189,6 +225,20 @@ export default function Home() {
                 {publishedUrl && <div className="publish-success"><span>{publishStatus === 'READY' ? 'เว็บไซต์พร้อมใช้งานแล้ว' : `ส่งคำขอแล้ว · สถานะ ${publishStatus} — ลิงก์อาจใช้เวลาสักครู่`}</span><a href={publishedUrl} target="_blank" rel="noreferrer">{publishedUrl}</a><button onClick={() => navigator.clipboard.writeText(publishedUrl)}>คัดลอกลิงก์</button></div>}
               </section>
             </div>
+        ) : mode === 'plugins' ? (
+          <div className="plugins-page">
+            <section className="plugins-heading"><p className="eyebrow">EXTENSIONS · MCP</p><h1>ปลั๊กอิน <span>MCP</span></h1><p>เพิ่มชื่อปลั๊กอินและลิงก์ MCP เพื่อจัดเก็บรายการไว้ใน NXGAI</p></section>
+            <form className="plugin-form" onSubmit={addPlugin}>
+              <label htmlFor="plugin-name">ชื่อปลั๊กอิน</label><input id="plugin-name" value={pluginName} onChange={e => setPluginName(e.target.value)} placeholder="เช่น My MCP Server" maxLength={60} />
+              <label htmlFor="plugin-url">MCP link (HTTPS)</label><input id="plugin-url" type="url" inputMode="url" value={pluginUrl} onChange={e => setPluginUrl(e.target.value)} placeholder="https://example.com/mcp" />
+              {pluginError && <p className="plugin-error">{pluginError}</p>}
+              <button className="plugin-save" type="submit" disabled={!pluginName.trim() || !pluginUrl.trim()}><Plus size={17} /> เพิ่มปลั๊กอิน</button>
+            </form>
+            <section className="plugin-list"><div className="plugin-list-head"><h2>ปลั๊กอินของฉัน</h2><span>{plugins.length} รายการ</span></div>
+              {plugins.length === 0 ? <div className="plugin-empty"><Settings2 size={25} /><strong>ยังไม่มีปลั๊กอิน</strong><p>เพิ่มชื่อและ MCP link เพื่อเริ่มจัดรายการ</p></div> : plugins.map(plugin => <article className="plugin-card" key={plugin.id}><div className="plugin-card-icon"><Settings2 size={20} /></div><div className="plugin-card-info"><strong>{plugin.name}</strong><a href={plugin.url} target="_blank" rel="noreferrer">{plugin.url}</a><span>บันทึกไว้ในอุปกรณ์ · ยังไม่ได้เชื่อมต่อ MCP</span></div><button type="button" className="plugin-remove" onClick={() => removePlugin(plugin.id)} aria-label={`ลบ ${plugin.name}`}>ลบ</button></article>)}
+            </section>
+            <p className="plugin-note">ขณะนี้ระบบจัดเก็บชื่อและลิงก์ไว้ในอุปกรณ์นี้เท่านั้น ยังไม่ได้เรียกใช้ MCP server หรือส่งข้อมูลไปยังปลายทาง</p>
+          </div>
         ) : (
           <>
             <div className="conversation">
