@@ -102,7 +102,7 @@ export default function Home() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: payloadMessages }),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(55000),
         cache: 'no-store',
       });
       if (!response.ok) {
@@ -128,7 +128,7 @@ export default function Home() {
       setMessages([...next, { role: 'assistant', content: answer || 'AI ไม่ได้ส่งข้อความกลับมา กรุณาลองอีกครั้ง' }]);
     } catch (err) {
       const message = err instanceof Error && err.name === 'TimeoutError'
-        ? 'AI ใช้เวลานานเกิน 45 วินาที ระบบหยุดรอแล้ว กรุณาลองใหม่อีกครั้ง'
+        ? 'AI ใช้เวลานานเกิน 55 วินาที ระบบหยุดรอแล้ว กรุณาลองใหม่อีกครั้ง'
         : err instanceof Error && err.name === 'AbortError'
           ? 'การเชื่อมต่อถูกยกเลิก กรุณาลองใหม่'
           : err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI';
