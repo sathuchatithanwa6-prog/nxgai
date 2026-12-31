@@ -231,6 +231,7 @@ export default function Home() {
           <a className="nav-item" href="/diagnostics"><SlidersHorizontal size={19} /> ปรับแต่งและตรวจสอบ</a>
           <button className={mode === 'build' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('build'); setSidebarOpen(false); }}><Folder size={19} /> โปรเจกต์</button>
           <a className="nav-item" href="/hosting"><Activity size={19} /> Remote / Hosting</a>
+          <a className="nav-item" href="/backup"><Library size={19} /> สำรองและกู้คืน</a>
           <button className={mode === 'plugins' ? 'nav-item active' : 'nav-item'} onClick={() => { setMode('plugins'); setSidebarOpen(false); }}><Compass size={19} /> สำรวจ MCP</button>
         </nav>
         <div className="chat-history">
